@@ -1,0 +1,649 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Treino de Digitação - Ajuste de Curvas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --fg:#15202B; --muted:#566474; --line:#D3DAE1;
+  --accent:#0B6B63; --accent-fg:#FFFFFF; --accent-soft:#DCEFEC;
+  --code-bg:#14202B; --code-fg:#E6EAEE; --kw:#F0B84A; --cm:#7F8EA0; --num:#8FC7F0; --str:#9BE3B2; --ty:#E8A0D8; --at:#FF9E7A; --caret:#8FE0D6;
+  --done:#17803D;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151C; --surface:#151F29; --fg:#E6EAEE; --muted:#93A0AE; --line:#26323E;
+    --accent:#3CBFB1; --accent-fg:#07201D; --accent-soft:#12302D;
+    --code-bg:#0A1015; --code-fg:#E6EAEE; --cm:#8795A4; --done:#52C77A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#151F29; --fg:#E6EAEE; --muted:#93A0AE; --line:#26323E;
+  --accent:#3CBFB1; --accent-fg:#07201D; --accent-soft:#12302D;
+  --code-bg:#0A1015; --code-fg:#E6EAEE; --cm:#8795A4; --done:#52C77A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,4.6vw,32px);line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--muted);align-items:center}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+.stats select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:6px}
+.grp{margin:8px 0 0}
+.grp:first-child{margin-top:0}
+.item{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit}
+.item:hover{border-color:var(--muted)}
+.item[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.item .nm{font-weight:600;font-size:15px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.dots i.on{background:var(--done);border-color:var(--done)}
+.item .ct{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.title{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+h2{margin:0;font-size:clamp(20px,3.6vw,26px);line-height:1.2}
+.desc{margin:0;color:var(--muted);font-size:15px}
+.big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.big .dots i{width:20px;height:20px}
+.big .n{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.timer{font-family:var(--font-code);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.editor{position:relative;background:var(--code-bg);border-radius:10px;border:1px solid var(--line);height:clamp(340px,58vh,620px);overflow:hidden}
+.editor pre,.editor textarea{position:absolute;inset:0;margin:0;padding:16px 18px;border:0;font-family:var(--font-code);font-size:15px;line-height:1.65;tab-size:4;-moz-tab-size:4;white-space:pre;overflow:auto;letter-spacing:0;word-spacing:0}
+.editor pre{color:var(--code-fg);pointer-events:none;overflow:hidden}
+.editor textarea{background:transparent;color:transparent;caret-color:var(--caret);resize:none;outline:none;width:100%;height:100%}
+.editor textarea::selection{background:rgba(143,224,214,.28);color:transparent}
+.editor:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.kw{color:var(--kw);font-weight:700}
+.cm{color:var(--cm)}
+.nu{color:var(--num)}
+.st{color:var(--str)}
+.ty{color:var(--ty)}
+.at{color:var(--at);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);font-size:14px;margin:0}
+kbd{font-family:var(--font-code);font-size:12.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface);color:var(--fg)}
+.msg{min-height:1.5em;font-weight:600;color:var(--done)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pair.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1100px){.pair.side{grid-template-columns:minmax(0,1fr)}}
+.ref{background:var(--code-bg);color:var(--code-fg);border-radius:10px;border:1px solid var(--line);padding:16px 18px;margin:0;overflow:auto;font-family:var(--font-code);font-size:15px;line-height:1.65;white-space:pre;height:clamp(340px,58vh,620px);min-width:0}
+.round{padding:14px 16px;border-radius:10px;background:var(--accent-soft);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.round b{font-size:17px}
+details.cfg{color:var(--muted);font-size:14px}
+details.cfg summary{cursor:pointer}
+details.formula{margin:0}
+details.formula summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}
+details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;border:1px solid var(--line);padding:10px 14px;margin:8px 0 0;white-space:pre-wrap;font-family:var(--font-code);font-size:13.5px;line-height:1.55}
+#m-formula-imgs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#m-formula-imgs img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Treino de Digitação - Ajuste de Curvas</h1>
+      <p class="sub">Só Ajuste de Curvas, na ordem em que os tópicos aparecem nos slides. Escreva cada algoritmo de memória várias vezes por rodada.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <label for="sel-meta">Meta <select id="sel-meta"><option value="3">3x</option><option value="5">5x</option><option value="10">10x</option></select></label>
+      <span>Rodada <b id="st-round">1</b></span>
+      <span>Nesta rodada <b id="st-done">0</b> de <b id="st-all">0</b></span>
+      <span>Total <b id="st-total">0</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="list" id="list" aria-label="Algoritmos"></nav>
+
+    <section class="main">
+      <div class="title">
+        <h2 id="m-name"></h2>
+        <span class="cap" id="m-best"></span>
+      </div>
+      <p class="desc" id="m-desc"></p>
+      <details class="formula" id="m-formula-box" hidden>
+        <summary>Fórmulas de referência</summary>
+        <pre id="m-formula"></pre>
+        <div id="m-formula-imgs"></div>
+      </details>
+      <div class="big">
+        <div class="dots" id="m-dots" aria-hidden="true"></div>
+        <span class="n"><span id="m-n">0</span> / <span id="m-meta">10</span></span>
+        <span class="timer" id="m-timer">00:00</span>
+      </div>
+
+      <div class="pair" id="pair">
+        <div class="editor" id="ed">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código MATLAB" placeholder="Escreva o algoritmo de memória aqui."></textarea>
+        </div>
+        <pre class="ref" id="ref" aria-label="Código de referência" hidden></pre>
+      </div>
+
+      <div class="row">
+        <button class="btn primary" id="b-done" type="button">Concluir repetição</button>
+        <button class="btn" id="b-clear" type="button">Limpar</button>
+        <button class="btn" id="b-undo" type="button">Desfazer contagem</button>
+        <button class="btn" id="b-peek" type="button" aria-pressed="false">Ver referência</button>
+      </div>
+      <p class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> conclui a repetição. <kbd>Tab</kbd> indenta, <kbd>Shift</kbd> + <kbd>Tab</kbd> recua. A indentação continua sozinha ao dar Enter, e o <code>end</code> se alinha ao seu bloco.</p>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+      <div class="round" id="round-done" hidden>
+        <b>Rodada completa.</b>
+        <button class="btn primary" id="b-newround" type="button">Começar nova rodada</button>
+      </div>
+
+
+      <details class="cfg">
+        <summary>Zerar progresso</summary>
+        <p class="hint">Apaga rodadas, contagens e melhores tempos deste navegador.</p>
+        <button class="btn" id="b-reset" type="button">Confirmar e zerar tudo</button>
+      </details>
+    </section>
+  </div>
+</div>
+
+<script>
+const AJUSTE = [
+{id:"solucao_cholesky_lu", nome:"Cholesky e LU (resolução de sistemas)", desc:"Resolvem A*x = b no lugar de x = A\\b. Cholesky p/ A simétrica definida positiva (caso das equações normais X'X); LU p/ A geral (não simétrica).", formula:
+`Em vez de x = A\\b, resolve-se A*x = b assim:
+
+CHOLESKY (A simetrica, definida positiva — ex.: A = X'X das
+equacoes normais de regressao multipla/polinomial):
+
+  A = L*L'            (L triangular inferior)
+  L*z  = b            (substituicoes sucessivas)
+  L'*x = z             (substituicoes retroativas)
+
+LU COM PIVOTEAMENTO PARCIAL (A geral, nao necessariamente simetrica):
+
+  P*A = L*U            (L unitaria inferior, U triangular superior)
+  L*y = P*b            (substituicoes sucessivas)
+  U*x = y              (substituicoes retroativas)
+
+Qual usar em regressao_multipla / regressao_polinomial?
+As duas sempre montam o sistema das equacoes normais (X'X)*b = X'y
+(ou A*b = c, no caso polinomial). Essa matriz A e SEMPRE simetrica
+definida positiva (desde que X tenha posto completo) — nos dois
+casos, nao so em um deles. Por isso as duas usam Cholesky, que e
+mais barato (quase metade das operacoes) que LU quando a matriz e
+simetrica. LU fica reservado para sistemas gerais, nao simetricos,
+que nao aparecem no ajuste de curvas.`, codigo:`function [x, Info] = Solucao_cholesky(n, A, b)
+
+Info = 0;
+
+for j = 1:n
+  Soma = 0;
+  for k = 1:j-1
+    Soma = Soma + A(j,k)^2;
+  endfor
+  t = A(j,j) - Soma;
+  if t <= 0
+    Info = j;
+    x = [];
+    return;
+  endif
+  A(j,j) = sqrt(t);
+  r = 1/A(j,j);
+  for i = j+1:n
+    Soma = 0;
+    for k = 1:j-1
+      Soma = Soma + A(i,k)*A(j,k);
+    endfor
+    A(i,j) = (A(i,j) - Soma)*r;
+  endfor
+endfor
+
+z(1) = b(1)/A(1,1);
+for i = 2:n
+  Soma = 0;
+  for j = 1:i-1
+    Soma = Soma + A(i,j)*z(j);
+  endfor
+  z(i) = (b(i) - Soma)/A(i,i);
+endfor
+
+x(n) = z(n)/A(n,n);
+for i = n-1:-1:1
+  Soma = 0;
+  for j = i+1:n
+    Soma = Soma + A(j,i)*x(j);
+  endfor
+  x(i) = (z(i) - Soma)/A(i,i);
+endfor
+
+x = x(:);
+
+endfunction
+
+function [x, Info] = Solucao_lu(n, A, b)
+
+for i = 1:n
+  Pivot(i) = i;
+endfor
+Info = 0;
+
+for j = 1:n
+  p = j;
+  Amax = abs(A(j,j));
+  for k = j+1:n
+    if abs(A(k,j)) > Amax
+      Amax = abs(A(k,j));
+      p = k;
+    endif
+  endfor
+  if p ~= j
+    for k = 1:n
+      t = A(j,k); A(j,k) = A(p,k); A(p,k) = t;
+    endfor
+    t = Pivot(j); Pivot(j) = Pivot(p); Pivot(p) = t;
+  endif
+  if A(j,j) == 0
+    Info = j;
+    x = [];
+    return;
+  endif
+  r = 1/A(j,j);
+  for i = j+1:n
+    Mult = A(i,j)*r;
+    A(i,j) = Mult;
+    for k = j+1:n
+      A(i,k) = A(i,k) - Mult*A(j,k);
+    endfor
+  endfor
+endfor
+
+for i = 1:n
+  bp(i) = b(Pivot(i));
+endfor
+
+y(1) = bp(1);
+for i = 2:n
+  Soma = 0;
+  for j = 1:i-1
+    Soma = Soma + A(i,j)*y(j);
+  endfor
+  y(i) = bp(i) - Soma;
+endfor
+
+x(n) = y(n)/A(n,n);
+for i = n-1:-1:1
+  Soma = 0;
+  for j = i+1:n
+    Soma = Soma + A(i,j)*x(j);
+  endfor
+  x(i) = (y(i) - Soma)/A(i,i);
+endfor
+
+x = x(:);
+
+endfunction`},
+{id:"regressao_linear", nome:"Regressão Linear Simples (Mínimos Quadrados)", desc:"Ajusta u(x) = b0 + b1*x minimizando a soma dos quadrados dos resíduos, e já calcula r² e s². Fórmula fechada — não precisa de Cholesky nem LU.", formula:
+`u(x) = b0 + b1*x
+
+Equações normais (forma matricial):
+
+[ n         soma(xi)    ] [b0]   [ soma(yi)     ]
+[ soma(xi)  soma(xi^2)  ] [b1] = [ soma(xi*yi)  ]
+
+b1 = ( soma(xi)*soma(yi) - n*soma(xi*yi) ) / ( soma(xi)^2 - n*soma(xi^2) )
+
+b0 = ( soma(yi) - b1*soma(xi) ) / n
+
+Coeficiente de Determinação (r²):
+
+S(b0,b1) = soma( (yi - ui)^2 ),  ui = b0 + b1*xi
+
+r2 = 1 - S(b0,b1) / ( soma(yi^2) - (1/n)*soma(yi)^2 )
+
+Quadrado Médio Residual (s²):
+
+s2 = S(b0,b1) / (n - p)      (p = 2 parametros)`, imgs:["img/regressao_linear_matriz_2.png"], codigo:`function [b0, b1, r2, s2] = regressao_linear(x, y)
+
+n = length(x);
+
+Sx = sum(x);
+Sy = sum(y);
+Sxy = sum(x.*y);
+Sxx = sum(x.^2);
+
+b1 = (Sx*Sy - n*Sxy)/(Sx^2 - n*Sxx);
+b0 = (Sy - b1*Sx)/n;
+
+u = b0 + b1*x;
+S = sum((y - u).^2);
+
+r2 = 1 - S/(sum(y.^2) - (1/n)*Sy^2);
+s2 = S/(n - 2);
+
+end`},
+{id:"ajuste_exponencial", nome:"Transformações Não Lineares (Linearização por Logaritmo)", desc:"Transforma c = c0*e^(-kt) em ln(c) = ln(c0) - k*t para aplicar regressão linear.", formula:
+`ln(c) = ln(c0) - k*t
+
+b0 = ln(c0)      b1 = -k`, codigo:`function [c0, k] = ajuste_exponencial(t, c)
+
+y = log(c);
+
+[b0, b1] = regressao_linear(t, y);
+
+c0 = exp(b0);
+k = -b1;
+
+end`},
+{id:"regressao_multipla", nome:"Regressão Linear Múltipla", desc:"Ajusta y = b0+b1x1+...+bpxp via equações normais (X'X)b = X'y, resolvidas por Solucao_cholesky.", formula:
+`y = b0 + b1*x1 + b2*x2 + ... + bp*xp + erro
+
+S(b0,...,bp) = soma( (yi - ui)^2 )    (equacoes normais: derivada de S
+em relacao a cada beta, igualada a zero — igual na regressao simples,
+so que agora com p+1 parametros)
+
+(X'X) b = X'y
+
+Exemplo (2 variaveis, x1 e x2) — a imagem abaixo mostra o sistema
+com as somas abertas. No codigo, essas somas saem de uma vez so:
+
+Xm = [ones(n,1) X]        -> monta [1, x1, x2]
+A  = Xm'*Xm                -> E' a matriz 3x3 da esquerda (n, soma(x1), soma(x2), soma(x1^2), soma(x1*x2), soma(x2^2))
+c  = Xm'*y                 -> E' o vetor da direita (soma(y), soma(x1*y), soma(x2*y))
+
+Depois resolve (A)b = c com Solucao_cholesky (A = X'X e sempre
+simetrica definida positiva).`, imgs:["img/regressao_multipla_exemplo.png"], codigo:`function [b, Info] = regressao_multipla(X, y)
+
+n = size(X,1);
+Xm = [ones(n,1) X];
+p = size(Xm,2);
+
+A = Xm'*Xm;
+c = Xm'*y;
+
+[b, Info] = Solucao_cholesky(p, A, c);
+
+endfunction`},
+{id:"regressao_polinomial", nome:"Regressão Polinomial", desc:"Ajusta y = b0+b1x+...+bg*x^g resolvendo o sistema das equações normais com Solucao_cholesky (mesma matriz simétrica da regressão múltipla — NÃO é o caso do LU).", formula:
+`soma( xi^(j+k) )*bj = soma( xi^k * yi ) ,   k = 0,...,g
+
+(sistema de Vandermonde das equacoes normais)
+
+A imagem abaixo mostra esse mesmo sistema escrito por extenso, para
+grau g qualquer (matriz (g+1)x(g+1) com as somas de xi^0 ate xi^2g).
+No codigo, essas somas sao montadas em dois lacos (k e j) em vez de
+escritas uma a uma:
+
+for k = 0:g
+    for j = 0:g
+        A(k+1,j+1) = sum(x.^(j+k));   -> cada entrada da matriz da esquerda
+    endfor
+    c(k+1) = sum((x.^k).*y);          -> cada entrada do vetor da direita
+endfor
+
+A matriz A e o vetor c montados assim sao exatamente os da imagem
+(com k e j indo de 0 a g). A e sempre simetrica definida positiva
+(e' o mesmo tipo de matriz X'X da regressao multipla) -> resolve com
+Solucao_cholesky, nao com LU.`, imgs:["img/regressao_polinomial_matriz.png"], codigo:`function [b, Info] = regressao_polinomial(x, y, g)
+
+n = length(x);
+p = g+1;
+A = zeros(p);
+c = zeros(p,1);
+
+for k = 0:g
+    for j = 0:g
+        A(k+1,j+1) = sum(x.^(j+k));
+    endfor
+    c(k+1) = sum((x.^k).*y);
+endfor
+
+[b, Info] = Solucao_cholesky(p, A, c);
+
+endfunction`},
+{id:"akaike", nome:"Critério de Informação de Akaike (AIC / AICc)", desc:"Estima a perda relativa de informação de um modelo. AICc é recomendado quando p é grande em relação a n.", formula:
+`AIC  = n*ln( S(b0,...,b(p-1))/p ) + 2p
+
+AICc = n*ln( S(b0,...,b(p-1))/p ) + 2p*n/(n-p-1)`, codigo:`function [AIC, AICc] = akaike(S, n, p)
+
+AIC = n*log(S/p) + 2*p;
+AICc = n*log(S/p) + 2*p*n/(n - p - 1);
+
+end`}
+];
+
+const EXERC_AJUSTE = [
+{id:"exa1", nome:"Reta por mínimos quadrados", desc:"Ajuste uma reta aos pontos abaixo e calcule r².  x: 1 2 3 4 5   y: 11.1842 4.3165 3.3969 2.7738 1.6344", codigo:`x = [1 2 3 4 5];
+y = [11.1842 4.3165 3.3969 2.7738 1.6344];
+
+[b0, b1, r2, s2] = regressao_linear(x, y);
+
+fprintf('b0 = %.4f  b1 = %.4f  r2 = %.4f  s2 = %.6f\\n', b0, b1, r2, s2);`},
+{id:"exa2", nome:"Reação química de 1ª ordem", desc:"c = c0·e^(-kt). Determine c0 e k.  t: 0.1 0.2 0.3 0.4 0.5   c: 0.56 0.32 0.21 0.11 0.08  (resposta esperada: c0 ≈ 0,892 ; k ≈ 4,96)", codigo:`t = [0.1 0.2 0.3 0.4 0.5];
+c = [0.56 0.32 0.21 0.11 0.08];
+
+[c0, k] = ajuste_exponencial(t, c);
+
+fprintf('c0 = %.4f   k = %.4f\\n', c0, k);`},
+{id:"exa4", nome:"Regressão múltipla (vendas)", desc:"Ajuste y = b0+b1x1+b2x2 para vendas em função da quantidade de clientes (x1) e da renda média (x2).  x1: 68 45 91 48 47 66 50 52   x2: 17 16 18 16 17 18 17 17   y: 174 164 244 154 182 208 163 145", codigo:`X = [68 17; 45 16; 91 18; 48 16; 47 17; 66 18; 50 17; 52 17];
+y = [174; 164; 244; 154; 182; 208; 163; 145];
+
+b = regressao_multipla(X, y);
+disp(b);`},
+{id:"exa3", nome:"Parábola por mínimos quadrados", desc:"Ajuste um polinômio de grau 2 aos pontos.  x: -2 -1 0 1 2   y: 5 1 0 2 9", codigo:`x = [-2 -1 0 1 2];
+y = [5 1 0 2 9];
+
+b = regressao_polinomial(x, y, 2);
+disp(b);`}
+];
+
+const ALGOS = [
+  ...AJUSTE.map(a=>Object.assign({grp:"Ajuste de Curvas"}, a)),
+  ...EXERC_AJUSTE.map(a=>Object.assign({grp:"Ajuste — Exercícios"}, a))
+];
+const $ = (id)=>document.getElementById(id);
+const KEY = "cn-treino-ajuste-v1";
+
+/*PURE*/
+const OPEN = /^(for|while|if|switch|try)\b/;
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function splitLine(line){
+  const segs=[]; let buf="", inS=false, prev="";
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(inS){
+      buf+=c;
+      if(c==="'"){ if(line[i+1]==="'"){buf+="'";i++;} else {segs.push({t:buf,s:true});buf="";inS=false;prev="'";} }
+      continue;
+    }
+    if(c==="%"){ if(buf) segs.push({t:buf,s:false}); return {segs, com:line.slice(i)}; }
+    if(c==="'" && !/[\w)\]}'.]/.test(prev)){ if(buf) segs.push({t:buf,s:false}); buf="'"; inS=true; continue; }
+    buf+=c; if(c!==" "&&c!=="\t") prev=c;
+  }
+  if(buf) segs.push({t:buf,s:inS});
+  return {segs, com:""};
+}
+const TOK=/\b(function|for|end|if|else|elseif|while|break|return|switch|case|otherwise|continue|hold|on)\b|\b(\d+\.?\d*(?:[eE][-+]?\d+)?)\b/g;
+function highlightLine(line){
+  const {segs,com}=splitLine(line);
+  let out="";
+  for(const sg of segs){
+    if(sg.s){ out+='<span class="st">'+esc(sg.t)+'</span>'; continue; }
+    let last=0,m; TOK.lastIndex=0;
+    while((m=TOK.exec(sg.t))){
+      out+=esc(sg.t.slice(last,m.index));
+      out+='<span class="'+(m[1]?"kw":"nu")+'">'+esc(m[0])+'</span>';
+      last=TOK.lastIndex;
+    }
+    out+=esc(sg.t.slice(last));
+  }
+  return out + (com ? '<span class="cm">'+esc(com)+'</span>' : "");
+}
+function highlight(text){return text.split("\n").map(highlightLine).join("\n")+"\n";}
+function leading(s){return s.match(/^[ \t]*/)[0];}
+function codeOnly(l){return splitLine(l).segs.map(s=>s.t).join("").trim();}
+function enterIndent(line){
+  const t = codeOnly(line); let ind = leading(line);
+  if (OPEN.test(t) || /^(else|elseif)\b/.test(t)) ind += "    ";
+  return ind;
+}
+function closeIndent(lines, idx){
+  let depth = 0;
+  for (let i=0;i<idx;i++){
+    const t = codeOnly(lines[i]);
+    if (OPEN.test(t)) depth++;
+    else if (/^end\b/.test(t)) depth = Math.max(0, depth-1);
+  }
+  return " ".repeat(4*Math.max(0, depth-1));
+}
+function isCloser(line){return /^(end|else|elseif)\b/.test(line.trim());}
+function nonEmptyLines(text){return text.split("\n").filter(l=>l.trim()).length;}
+/*ENDPURE*/
+
+/* ---------- estado ---------- */
+let S = {round:1, counts:{}, best:{}, total:{}, meta:5};
+try{ const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); S=Object.assign(S,o);} }catch(e){}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+function cnt(id){return S.counts[id]||0;}
+function META(){return S.meta||5;}
+let cur = 0, t0 = null, tick = null;
+
+/* ---------- lista e cabecalho ---------- */
+function dots(n,total){let h="";for(let i=0;i<total;i++)h+='<i class="'+(i<n?"on":"")+'"></i>';return h;}
+function renderList(){
+  const root=$("list"); root.innerHTML=""; let g=null;
+  ALGOS.forEach((a,i)=>{
+    if(a.grp!==g){g=a.grp; const c=document.createElement("div"); c.className="cap grp"; c.textContent=g; root.appendChild(c);}
+    const b=document.createElement("button"); b.type="button"; b.className="item";
+    b.setAttribute("aria-current",String(i===cur));
+    b.innerHTML='<span class="nm">'+esc(a.nome)+'</span><span class="dots">'+dots(Math.min(cnt(a.id),META()),META())+'</span><span class="ct">'+cnt(a.id)+" de "+META()+" · total "+(S.total[a.id]||0)+"</span>";
+    b.addEventListener("click",()=>selectAlgo(i));
+    root.appendChild(b);
+  });
+}
+function renderStats(){
+  let done=0,tot=0; ALGOS.forEach(a=>{done+=Math.min(cnt(a.id),META());tot+=(S.total[a.id]||0);});
+  $("st-round").textContent=S.round; $("st-done").textContent=done; $("st-all").textContent=META()*ALGOS.length; $("st-total").textContent=tot;
+  $("round-done").hidden = !(done>=META()*ALGOS.length);
+  $("sel-meta").value=String(META());
+}
+function renderMain(){
+  const a=ALGOS[cur];
+  $("m-name").textContent=a.nome;
+  $("m-desc").textContent=a.desc; $("m-desc").hidden=!a.desc;
+  $("m-formula-box").hidden=!a.formula; $("m-formula").textContent=a.formula||"";
+  $("m-formula-imgs").innerHTML=(a.imgs||[]).map(src=>'<img src="'+esc(src)+'" alt="Fórmula de referência">').join("");
+  $("m-dots").innerHTML=dots(Math.min(cnt(a.id),META()),META());
+  $("m-n").textContent=cnt(a.id); $("m-meta").textContent=META();
+  const b=S.best[a.id]; $("m-best").textContent = b ? "Melhor tempo: "+fmt(b) : "";
+  $("ref").innerHTML=highlight(a.codigo).replace(/\n$/,"");
+  $("b-done").textContent = cnt(a.id)>=META() ? "Concluir repetição extra" : "Concluir repetição";
+  $("b-undo").disabled = cnt(a.id)===0;
+}
+function renderAll(){renderList();renderStats();renderMain();}
+function fmt(ms){const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+
+function selectAlgo(i){
+  cur=i; resetTimer(); $("ta").value=""; refresh(); $("msg").textContent=""; renderAll(); $("ta").focus();
+}
+
+/* ---------- cronometro ---------- */
+function resetTimer(){clearInterval(tick);tick=null;t0=null;$("m-timer").textContent="00:00";}
+function startTimer(){
+  if(t0!==null) return; t0=Date.now();
+  tick=setInterval(()=>{$("m-timer").textContent=fmt(Date.now()-t0);},500);
+}
+
+/* ---------- editor ---------- */
+const ta=$("ta"), hl=$("hl");
+function refresh(){
+  hl.innerHTML=highlight(ta.value);
+  hl.scrollTop=ta.scrollTop; hl.scrollLeft=ta.scrollLeft;
+}
+ta.addEventListener("scroll",()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;});
+function insert(text){
+  const s=ta.selectionStart,e=ta.selectionEnd;
+  ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+  ta.selectionStart=ta.selectionEnd=s+text.length;
+}
+function lineBounds(pos){
+  const v=ta.value, st=v.lastIndexOf("\n",pos-1)+1; let en=v.indexOf("\n",pos); if(en<0) en=v.length;
+  return [st,en];
+}
+ta.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();finishRep();return;}
+  if(e.key==="Tab"){
+    e.preventDefault();
+    if(e.shiftKey){
+      const [st]=lineBounds(ta.selectionStart); const l=ta.value.slice(st); const m=l.match(/^ {1,4}/);
+      if(m){ta.value=ta.value.slice(0,st)+ta.value.slice(st+m[0].length);ta.selectionStart=ta.selectionEnd=Math.max(st,ta.selectionStart-m[0].length);}
+    } else insert("    ");
+    refresh(); return;
+  }
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    const [st]=lineBounds(ta.selectionStart);
+    const before=ta.value.slice(st,ta.selectionStart);
+    insert("\n"+enterIndent(before)); refresh(); startTimer(); return;
+  }
+});
+ta.addEventListener("input",()=>{
+  startTimer();
+  const pos=ta.selectionStart, [st,en]=lineBounds(pos), line=ta.value.slice(st,en);
+  if(isCloser(line)){
+    const lines=ta.value.split("\n"), idx=ta.value.slice(0,st).split("\n").length-1;
+    const want=closeIndent(lines,idx), have=leading(line);
+    if(want!==null && want!==have){
+      ta.value=ta.value.slice(0,st)+want+line.slice(have.length)+ta.value.slice(en);
+      const np=Math.max(st+want.length,pos+(want.length-have.length)); ta.selectionStart=ta.selectionEnd=np;
+    }
+  }
+  refresh();
+});
+
+/* ---------- acoes ---------- */
+let msgTimer=null;
+function say(t){const m=$("msg");m.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent="";},2500);}
+function finishRep(){
+  if(nonEmptyLines(ta.value)<3){say("Escreva o código antes de concluir.");return;}
+  const a=ALGOS[cur];
+  const el = t0!==null ? Date.now()-t0 : null;
+  S.counts[a.id]=cnt(a.id)+1; S.total[a.id]=(S.total[a.id]||0)+1;
+  if(el!==null && (!S.best[a.id]||el<S.best[a.id])) S.best[a.id]=el;
+  save(); ta.value=""; refresh(); resetTimer();
+  const n=cnt(a.id);
+  say(n===META() ? n+" de "+n+". Passe para o próximo." : "Repetição "+n+" registrada.");
+  renderAll(); ta.focus();
+}
+$("b-done").addEventListener("click",finishRep);
+$("b-clear").addEventListener("click",()=>{ta.value="";refresh();resetTimer();ta.focus();});
+$("b-undo").addEventListener("click",()=>{
+  const a=ALGOS[cur]; if(cnt(a.id)>0){S.counts[a.id]--; S.total[a.id]=Math.max(0,(S.total[a.id]||1)-1); save(); renderAll(); say("Última contagem desfeita.");}
+});
+$("b-peek").addEventListener("click",()=>{
+  const b=$("b-peek"), on=$("ref").hidden; $("ref").hidden=!on; $("pair").classList.toggle("side",on); b.setAttribute("aria-pressed",String(on));
+  b.textContent = on ? "Esconder referência" : "Ver referência";
+});
+$("sel-meta").addEventListener("change",e=>{S.meta=parseInt(e.target.value,10)||5; save(); renderAll();});
+$("b-newround").addEventListener("click",()=>{S.round++; S.counts={}; save(); renderAll(); say("Rodada "+S.round+" iniciada.");});
+$("b-reset").addEventListener("click",()=>{S={round:1,counts:{},best:{},total:{},meta:META()}; save(); renderAll(); say("Progresso zerado.");});
+
+/* ---------- inicio ---------- */
+refresh(); renderAll();
+</script>
+
+</body></html>

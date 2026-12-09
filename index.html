@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}</style></head><body>
+<title>Treino de Digitação - Análise Numérica P4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --fg:#15202B; --muted:#566474; --line:#D3DAE1;
+  --accent:#0B6B63; --accent-fg:#FFFFFF; --accent-soft:#DCEFEC;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E151C; --surface:#151F29; --fg:#E6EAEE; --muted:#93A0AE; --line:#26323E;
+    --accent:#3CBFB1; --accent-fg:#07201D; --accent-soft:#12302D;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.5;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{max-width:720px;width:100%;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:6px;text-align:center}
+h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:620px){.cards{grid-template-columns:1fr}}
+a.card{appearance:none;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);
+  border-radius:14px;padding:24px 20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s, transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+a.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;font-family:var(--font-code)}
+.card b{font-size:17px}
+.card span{color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px}
+footer a{color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Treino de Digitação</h1>
+    <p class="sub">Análise Numérica &mdash; Prova 4 (Ajuste de Curvas + Integração Numérica)</p>
+  </header>
+
+  <div class="cards">
+    <a class="card" href="Treino de Digitação - Ajuste de Curvas.html">
+      <div class="icon">A</div>
+      <b>Ajuste de Curvas</b>
+      <span>Cholesky/LU, regressão linear, exponencial, múltipla, polinomial e Akaike.</span>
+    </a>
+    <a class="card" href="Treino de Digitação - Integração Numérica.html">
+      <div class="icon">I</div>
+      <b>Integração Numérica</b>
+      <span>Newton-Cotes, Simpson 1/3 e 3/8, Gauss-Legendre e integral dupla.</span>
+    </a>
+  </div>
+
+  <footer>Escreva cada algoritmo de memória, várias vezes por rodada.</footer>
+</div>
+
+</body></html>
