@@ -2,6 +2,8 @@
 <title>Treino de Digitação - Integração Numérica</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <style>
 :root{
   --bg:#EEF1F4; --surface:#FFFFFF; --fg:#15202B; --muted:#566474; --line:#D3DAE1;
@@ -93,6 +95,9 @@ details.formula summary{cursor:pointer;font-weight:600;color:var(--accent);font-
 details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;border:1px solid var(--line);padding:10px 14px;margin:8px 0 0;white-space:pre-wrap;font-family:var(--font-code);font-size:13.5px;line-height:1.55}
 #m-formula-imgs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 #m-formula-imgs img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block}
+#m-formula-tex{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.texeq{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:var(--font-code);font-size:14px}
+.texeq .katex{font-size:1.25em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -122,6 +127,7 @@ details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius
       <details class="formula" id="m-formula-box" hidden>
         <summary>Fórmulas de referência</summary>
         <pre id="m-formula"></pre>
+        <div id="m-formula-tex"></div>
         <div id="m-formula-imgs"></div>
       </details>
       <div class="big">
@@ -165,7 +171,7 @@ details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius
 <script>
 const INTEGRACAO = [
 {id:"newton_cotes_simples", nome:"Newton-Cotes — Regra Simples (coeficientes consultados na tabela)", desc:"Um único polinômio interpolador de grau n sobre todo [a,b]. dn e o vetor c vêm da tabela de Cotes (consulta, não decora) e entram como parâmetro.", formula:
-`Imagem abaixo: fórmula geral exatamente como cai na prova.
+`Equação abaixo: fórmula geral exatamente como cai na prova.
 
 In = (n*h/dn) * soma(i=0 a n, ci*yi)      h = (b-a)/n
 
@@ -179,7 +185,13 @@ no codigo) e passados como parametro:
   n=5 ->             dn=288, c=[19 75 50 50 75 19]
   n=6 ->             dn=840, c=[41 216 27 272 27 216 41]
   (coeficientes simetricos: ci = c(n-i); tabela completa ate n=10 na
-  imagem/material de referencia da prova)`, imgs:["img/newton_cotes_formula_prova.png"], codigo:`function [Integral, Info] = newton_cotes_simples(a, b, n, dn, c)
+  imagem/material de referencia da prova)
+
+Info (flag de erro, padrao em quase toda funcao deste treino):
+  Info = 0  -> deu tudo certo, pode usar Integral
+  Info != 0 -> algo esta errado nos parametros; Integral NAO e confiavel
+  Aqui: Info = -1 se n<1 ou se o tamanho de c nao bate com n+1
+  (c precisa ter exatamente n+1 valores, um cj para cada j=0..n).`, tex:["I_n = \\dfrac{n h}{d_n}\\sum_{i=0}^{n} c_i\\,y_i", "d_n = \\sum_{i=0}^{n} c_i"], codigo:`function [Integral, Info] = newton_cotes_simples(a, b, n, dn, c)
 
 Info = 0;
 if n < 1 || length(c) ~= n+1
@@ -210,7 +222,12 @@ In = (n*h/dn) * soma(i=0 a m, ci*yi)      h = (b-a)/m
 
   n=1 -> Trapezio composta       (m qualquer >= 1)
   n=2 -> 1/3 de Simpson composta  (m par)
-  n=3 -> 3/8 de Simpson composta  (m multiplo de 3)`, codigo:`function [Integral, Info] = newton_cotes_composta(a, b, n, m, dn, c)
+  n=3 -> 3/8 de Simpson composta  (m multiplo de 3)
+
+Info (flag de erro):
+  Info = 0   -> deu tudo certo, pode usar Integral
+  Info = -10 -> m nao e multiplo de n, ou m < n (nao da pra encaixar
+  m/n paineis inteiros de tamanho n) — Integral NAO e confiavel`, codigo:`function [Integral, Info] = newton_cotes_composta(a, b, n, m, dn, c)
 
 Integral = 0;
 Info = 0;
@@ -541,6 +558,11 @@ function renderMain(){
   $("m-desc").textContent=a.desc; $("m-desc").hidden=!a.desc;
   $("m-formula-box").hidden=!a.formula; $("m-formula").textContent=a.formula||"";
   $("m-formula-imgs").innerHTML=(a.imgs||[]).map(src=>'<img src="'+esc(src)+'" alt="Fórmula de referência">').join("");
+  const texBox=$("m-formula-tex"); texBox.innerHTML="";
+  (a.tex||[]).forEach(t=>{
+    const div=document.createElement("div"); div.className="texeq"; texBox.appendChild(div);
+    try{ katex.render(t, div, {displayMode:true, throwOnError:false}); }catch(e){ div.textContent=t; }
+  });
   $("m-dots").innerHTML=dots(Math.min(cnt(a.id),META()),META());
   $("m-n").textContent=cnt(a.id); $("m-meta").textContent=META();
   const b=S.best[a.id]; $("m-best").textContent = b ? "Melhor tempo: "+fmt(b) : "";
