@@ -254,30 +254,28 @@ endfor
 Integral = n*h/dn*Soma;
 
 endfunction`},
-{id:"gauss_legendre", nome:"Quadratura de Gauss-Legendre", desc:"Pontos não precisam ser igualmente espaçados nem pertencer à curva de f(x). Calcula ti,Ai por Newton-Raphson; na prova, dá pra consultar a tabela em vez de calcular.", formula:
+{id:"gauss_legendre", nome:"Quadratura de Gauss-Legendre", desc:"Pontos não precisam ser igualmente espaçados nem pertencer à curva de f(x). ti e Ai vêm da tabela da prova (consulta, não decora) e entram como parâmetro — mesmo padrão do Newton-Cotes.", formula:
 `In = (b-a)/2 * soma(i=1 a n, Ai*f(xi))      xi = (b-a)/2*ti + (a+b)/2
 
-Sistema que define ti,Ai (n pontos, 2n incognitas, por casamento de
-momentos — vem de impor que a regra seja exata para 1,t,t^2,...,t^(2n-1)
-em [-1,1]):
-  A1+A2+...+An = 2
-  A1*t1 + A2*t2 + ... + An*tn = 0
-  A1*t1^2 + ... + An*tn^2 = 2/3
-  ...
-  A1*t1^(2n-1) + ... + An*tn^(2n-1) = 0
+t e A = [t1..tn],[A1..An] sao CONSULTADOS na tabela da prova (nao
+calculados no codigo) e passados como parametro:
 
-TABELA (ti, Ai) — tabelados, nao precisam ser recalculados na prova
-(ver imagem com a tabela completa ate n=8):
   n=1:  t=0                                A=2
   n=2:  t=+-0,57735 02692                  A=1 (as duas)
   n=4:  t1=-0,86114  t2=-0,33998  t3=0,33998  t4=0,86114
         A1=0,34785   A2=0,65215   A3=0,65215  A4=0,34785
   n=5:  t1=-0,9062  t2=-0,5385  t3=0  t4=0,5385  t5=0,9062
         A1=0,2369   A2=0,4786   A3=0,5689  A4=0,4786  A5=0,2369
+  (tabela completa ate n=8 na imagem/material de referencia da prova)
 
 Como usar: para um n escolhido, pegue a linha (ti,Ai) da tabela; para
 cada i calcule xi = (b-a)/2*ti + (a+b)/2, depois f(xi); some Ai*f(xi)
 para todo i; multiplique por (b-a)/2.
+
+Info (flag de erro, mesmo padrao do Newton-Cotes):
+  Info = 0  -> deu tudo certo, pode usar Integral
+  Info = -1 -> n<1, ou t/A nao tem n valores cada — Integral NAO e
+  confiavel
 
 Exemplo do slide — f(x) = -3x/e^(x^3), [a,b] = [-0,5 ; 2]:
   i   ti        xi       f(xi)     Ai
@@ -290,57 +288,24 @@ Exemplo do slide — f(x) = -3x/e^(x^3), [a,b] = [-0,5 ; 2]:
 
 (Nota: o slide do exemplo mostra A3=0,65241 na tabela de i,ti,xi,f(xi),Ai,
 mas usa 0,6521 na propria conta — e um erro de digitacao desse slide.
-A tabela de referencia (imagem) e a correta: A2=A3=0,65215, por simetria.)`, imgs:["img/gauss_legendre_tabela.png","img/gauss_legendre_exemplo_n4.png","img/gauss_legendre_exemplo_n5.png"], codigo:`function [Integral, Info] = gauss_legendre(a, b, n)
+A tabela de referencia (imagem) e a correta: A2=A3=0,65215, por simetria.)`, imgs:["img/gauss_legendre_tabela.png","img/gauss_legendre_exemplo_n4.png","img/gauss_legendre_exemplo_n5.png"], codigo:`function [Integral, Info] = gauss_legendre(a, b, n, t, A)
 
-if n < 1
+Info = 0;
+if n < 1 || length(t) ~= n || length(A) ~= n
   Info = -1;
   Integral = 0;
   return;
 endif
 
-Toler = 10e-15;
-IterMax = 30;
-Info = 0;
-m = floor(n/2);
-pi8 = 3.141592653589793;
-
-for i = 1:m
-  z = cos((i - 0.25)/(n + 0.5)*pi8);
-  delta = 1 + Toler;
-  Iter = 0;
-  while true
-    p1 = 1;
-    Pz = z;
-    for k = 2:n
-      p0 = p1;
-      p1 = Pz;
-      Pz = ((2*k - 1)*z*p1 - (k - 1)*p0)/k;
-    endfor
-    DPz = n*(p1 - z*Pz)/(1 - z^2);
-    if abs(delta) <= Toler || Iter == IterMax
-      break;
-    endif
-    delta = Pz/DPz;
-    z = z - delta;
-    Iter = Iter + 1;
-  endwhile
-  T(i) = -z; T(n + 1 - i) = z;
-  W(i) = 2/((1 - z^2)*DPz^2); W(n + 1 - i) = W(i);
-endfor
-
-if mod(n, 2) ~= 0
-  T(m + 1) = 0;
-  W(m + 1) = pi8/2*exp(log(gamma((n + 1)/2)) - log(gamma(n/2 + 1)))^2;
-endif
-
-Integral = 0;
 ba2 = (b - a)/2;
+Soma = 0;
 for i = 1:n
-  x = a + ba2*(T(i) + 1);
+  x = a + ba2*(t(i) + 1);
   y = f(x);
-  Integral = Integral + y*W(i);
+  Soma = Soma + A(i)*y;
 endfor
-Integral = ba2*Integral;
+
+Integral = ba2*Soma;
 
 endfunction`},
 {id:"integral_dupla_simples", nome:"Integral Dupla — regra simples (1/3 Simpson em x, 3/8 em y)", desc:"A dupla sempre combina 1/3 de Simpson na direção x (3 pontos) com 3/8 de Simpson na direção y (4 pontos), do jeito que o slide monta o exemplo.", formula:
@@ -450,7 +415,9 @@ endfunction
 
 a = 0; b = 2.5;
 
-[I, Info] = gauss_legendre(a, b, 2);
+t = [-0.57735026919 0.57735026919];
+A = [1 1];
+[I, Info] = gauss_legendre(a, b, 2, t, A);
 
 fprintf('Gauss-Legendre (n=2): %.4f\\n', I);`},
 {id:"exi4", nome:"Integral dupla (simples)", desc:"Calcule a integral dupla de f(x,y) = x·y² em [0,2]x[1,4] usando a regra simples (1/3 Simpson em x, 3/8 Simpson em y).", codigo:`function z = f(x, y)
