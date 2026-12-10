@@ -84,6 +84,11 @@ kbd{font-family:var(--font-code);font-size:12.5px;border:1px solid var(--line);b
 .pair.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media (max-width:1100px){.pair.side{grid-template-columns:minmax(0,1fr)}}
 .ref{background:var(--code-bg);color:var(--code-fg);border-radius:10px;border:1px solid var(--line);padding:16px 18px;margin:0;overflow:auto;font-family:var(--font-code);font-size:15px;line-height:1.65;white-space:pre;height:clamp(340px,58vh,620px);min-width:0}
+.ref-static{height:auto;max-height:560px;margin-top:10px}
+details.ref-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+details.ref-box summary{cursor:pointer;font-weight:600}
+details.ref-box summary b{color:var(--accent)}
+details.ref-box .hint{margin-top:6px}
 .round{padding:14px 16px;border-radius:10px;background:var(--accent-soft);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .round b{font-size:17px}
 details.cfg{color:var(--muted);font-size:14px}
@@ -103,91 +108,17 @@ details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius
       <p class="sub">Só Ajuste de Curvas, na ordem em que os tópicos aparecem nos slides. Escreva cada algoritmo de memória várias vezes por rodada.</p>
     </div>
     <div class="stats" aria-live="polite">
-      <label for="sel-meta">Meta <select id="sel-meta"><option value="3">3x</option><option value="5">5x</option><option value="10">10x</option></select></label>
+      <label for="sel-meta">Meta <select id="sel-meta"><option value="3">3x</option><option value="5">5x</option><option value="10">10x</option><option value="20">20x</option></select></label>
       <span>Rodada <b id="st-round">1</b></span>
       <span>Nesta rodada <b id="st-done">0</b> de <b id="st-all">0</b></span>
       <span>Total <b id="st-total">0</b></span>
     </div>
   </header>
 
-  <div class="layout">
-    <nav class="list" id="list" aria-label="Algoritmos"></nav>
-
-    <section class="main">
-      <div class="title">
-        <h2 id="m-name"></h2>
-        <span class="cap" id="m-best"></span>
-      </div>
-      <p class="desc" id="m-desc"></p>
-      <details class="formula" id="m-formula-box" hidden>
-        <summary>Fórmulas de referência</summary>
-        <pre id="m-formula"></pre>
-        <div id="m-formula-imgs"></div>
-      </details>
-      <div class="big">
-        <div class="dots" id="m-dots" aria-hidden="true"></div>
-        <span class="n"><span id="m-n">0</span> / <span id="m-meta">10</span></span>
-        <span class="timer" id="m-timer">00:00</span>
-      </div>
-
-      <div class="pair" id="pair">
-        <div class="editor" id="ed">
-          <pre id="hl" aria-hidden="true"></pre>
-          <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código MATLAB" placeholder="Escreva o algoritmo de memória aqui."></textarea>
-        </div>
-        <pre class="ref" id="ref" aria-label="Código de referência" hidden></pre>
-      </div>
-
-      <div class="row">
-        <button class="btn primary" id="b-done" type="button">Concluir repetição</button>
-        <button class="btn" id="b-clear" type="button">Limpar</button>
-        <button class="btn" id="b-undo" type="button">Desfazer contagem</button>
-        <button class="btn" id="b-peek" type="button" aria-pressed="false">Ver referência</button>
-      </div>
-      <p class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> conclui a repetição. <kbd>Tab</kbd> indenta, <kbd>Shift</kbd> + <kbd>Tab</kbd> recua. A indentação continua sozinha ao dar Enter, e o <code>end</code> se alinha ao seu bloco.</p>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-
-      <div class="round" id="round-done" hidden>
-        <b>Rodada completa.</b>
-        <button class="btn primary" id="b-newround" type="button">Começar nova rodada</button>
-      </div>
-
-
-      <details class="cfg">
-        <summary>Zerar progresso</summary>
-        <p class="hint">Apaga rodadas, contagens e melhores tempos deste navegador.</p>
-        <button class="btn" id="b-reset" type="button">Confirmar e zerar tudo</button>
-      </details>
-    </section>
-  </div>
-</div>
-
-<script>
-const AJUSTE = [
-{id:"solucao_cholesky_lu", nome:"Cholesky e LU (resolução de sistemas)", desc:"Resolvem A*x = b no lugar de x = A\\b. Cholesky p/ A simétrica definida positiva (caso das equações normais X'X); LU p/ A geral (não simétrica).", formula:
-`Em vez de x = A\\b, resolve-se A*x = b assim:
-
-CHOLESKY (A simetrica, definida positiva — ex.: A = X'X das
-equacoes normais de regressao multipla/polinomial):
-
-  A = L*L'            (L triangular inferior)
-  L*z  = b            (substituicoes sucessivas)
-  L'*x = z             (substituicoes retroativas)
-
-LU COM PIVOTEAMENTO PARCIAL (A geral, nao necessariamente simetrica):
-
-  P*A = L*U            (L unitaria inferior, U triangular superior)
-  L*y = P*b            (substituicoes sucessivas)
-  U*x = y              (substituicoes retroativas)
-
-Qual usar em regressao_multipla / regressao_polinomial?
-As duas sempre montam o sistema das equacoes normais (X'X)*b = X'y
-(ou A*b = c, no caso polinomial). Essa matriz A e SEMPRE simetrica
-definida positiva (desde que X tenha posto completo) — nos dois
-casos, nao so em um deles. Por isso as duas usam Cholesky, que e
-mais barato (quase metade das operacoes) que LU quando a matriz e
-simetrica. LU fica reservado para sistemas gerais, nao simetricos,
-que nao aparecem no ajuste de curvas.`, codigo:`function [x, Info] = Solucao_cholesky(n, A, b)
+  <details class="ref-box">
+    <summary><b>Referência: Solução de Sistemas — Cholesky / LU</b> (não entra na prova aqui, foi tema da P1 — aqui só "usamos" essas funções prontas para resolver os sistemas)</summary>
+    <p class="hint">Resolvem A*x = b no lugar de x = A\b. Cholesky p/ A simétrica definida positiva (caso das equações normais X'X das regressões múltipla/polinomial/linear); LU p/ A geral (não simétrica — não aparece no ajuste de curvas, mas fica aqui como alternativa geral).</p>
+    <pre class="ref ref-static">function [x, Info] = Solucao_cholesky(n, A, b)
 
 Info = 0;
 
@@ -296,18 +227,72 @@ endfor
 
 x = x(:);
 
-endfunction`},
-{id:"regressao_linear", nome:"Regressão Linear Simples (Mínimos Quadrados)", desc:"Ajusta u(x) = b0 + b1*x minimizando a soma dos quadrados dos resíduos, e já calcula r² e s². Fórmula fechada — não precisa de Cholesky nem LU.", formula:
-`u(x) = b0 + b1*x
+endfunction</pre>
+  </details>
 
-Equações normais (forma matricial):
+  <div class="layout">
+    <nav class="list" id="list" aria-label="Algoritmos"></nav>
+
+    <section class="main">
+      <div class="title">
+        <h2 id="m-name"></h2>
+        <span class="cap" id="m-best"></span>
+      </div>
+      <p class="desc" id="m-desc"></p>
+      <details class="formula" id="m-formula-box" hidden>
+        <summary>Fórmulas de referência</summary>
+        <pre id="m-formula"></pre>
+        <div id="m-formula-imgs"></div>
+      </details>
+      <div class="big">
+        <div class="dots" id="m-dots" aria-hidden="true"></div>
+        <span class="n"><span id="m-n">0</span> / <span id="m-meta">10</span></span>
+        <span class="timer" id="m-timer">00:00</span>
+      </div>
+
+      <div class="pair" id="pair">
+        <div class="editor" id="ed">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código MATLAB" placeholder="Escreva o algoritmo de memória aqui."></textarea>
+        </div>
+        <pre class="ref" id="ref" aria-label="Código de referência" hidden></pre>
+      </div>
+
+      <div class="row">
+        <button class="btn primary" id="b-done" type="button">Concluir repetição</button>
+        <button class="btn" id="b-clear" type="button">Limpar</button>
+        <button class="btn" id="b-undo" type="button">Desfazer contagem</button>
+        <button class="btn" id="b-peek" type="button" aria-pressed="false">Ver referência</button>
+      </div>
+      <p class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> conclui a repetição. <kbd>Tab</kbd> indenta, <kbd>Shift</kbd> + <kbd>Tab</kbd> recua. A indentação continua sozinha ao dar Enter, e o <code>end</code> se alinha ao seu bloco.</p>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+      <div class="round" id="round-done" hidden>
+        <b>Rodada completa.</b>
+        <button class="btn primary" id="b-newround" type="button">Começar nova rodada</button>
+      </div>
+
+
+      <details class="cfg">
+        <summary>Zerar progresso</summary>
+        <p class="hint">Apaga rodadas, contagens e melhores tempos deste navegador.</p>
+        <button class="btn" id="b-reset" type="button">Confirmar e zerar tudo</button>
+      </details>
+    </section>
+  </div>
+</div>
+
+<script>
+const AJUSTE = [
+{id:"regressao_linear", nome:"Regressão Linear Simples (Mínimos Quadrados)", desc:"Ajusta u(x) = b0 + b1*x. Monta a matriz das equações normais e resolve com Solucao_cholesky (igual múltipla/polinomial); já calcula r² e s².", formula:
+`u(x) = b0 + b1*x        b = [b0; b1]
+
+Equacoes normais (matriz, SEM inverter):
 
 [ n         soma(xi)    ] [b0]   [ soma(yi)     ]
 [ soma(xi)  soma(xi^2)  ] [b1] = [ soma(xi*yi)  ]
 
-b1 = ( soma(xi)*soma(yi) - n*soma(xi*yi) ) / ( soma(xi)^2 - n*soma(xi^2) )
-
-b0 = ( soma(yi) - b1*soma(xi) ) / n
+Resolve com Solucao_cholesky (A e sempre simetrica definida positiva).
 
 Coeficiente de Determinação (r²):
 
@@ -317,38 +302,32 @@ r2 = 1 - S(b0,b1) / ( soma(yi^2) - (1/n)*soma(yi)^2 )
 
 Quadrado Médio Residual (s²):
 
-s2 = S(b0,b1) / (n - p)      (p = 2 parametros)`, imgs:["img/regressao_linear_matriz_2.png"], codigo:`function [b0, b1, r2, s2] = regressao_linear(x, y)
+s2 = S(b0,b1) / (n - p)      (p = 2 parametros)`, imgs:["img/regressao_linear_matriz_2.png"], codigo:`function [b, r2, s2, Info] = regressao_linear(x, y)
 
 n = length(x);
 
-Sx = sum(x);
-Sy = sum(y);
-Sxy = sum(x.*y);
-Sxx = sum(x.^2);
+A = [n, sum(x); sum(x), sum(x.^2)];
+c = [sum(y); sum(x.*y)];
 
-b1 = (Sx*Sy - n*Sxy)/(Sx^2 - n*Sxx);
-b0 = (Sy - b1*Sx)/n;
+[b, Info] = Solucao_cholesky(2, A, c);
 
-u = b0 + b1*x;
+u = b(1) + b(2)*x;
 S = sum((y - u).^2);
 
-r2 = 1 - S/(sum(y.^2) - (1/n)*Sy^2);
+r2 = 1 - S/(sum(y.^2) - (1/n)*sum(y)^2);
 s2 = S/(n - 2);
 
-end`},
-{id:"ajuste_exponencial", nome:"Transformações Não Lineares (Linearização por Logaritmo)", desc:"Transforma c = c0*e^(-kt) em ln(c) = ln(c0) - k*t para aplicar regressão linear.", formula:
+endfunction`},
+{id:"ajuste_exponencial", nome:"Transformações Não Lineares (Linearização por Logaritmo)", desc:"Transforma c = c0*e^(-kt) em ln(c) = ln(c0) - k*t. Script direto (sem função) — chama regressao_linear já pronta.", formula:
 `ln(c) = ln(c0) - k*t
 
-b0 = ln(c0)      b1 = -k`, codigo:`function [c0, k] = ajuste_exponencial(t, c)
+b0 = ln(c0)      b1 = -k`, codigo:`% c = c0*e^(-k*t)   ->   ln(c) = ln(c0) - k*t
 
 y = log(c);
+[b, r2, s2] = regressao_linear(t, y);
 
-[b0, b1] = regressao_linear(t, y);
-
-c0 = exp(b0);
-k = -b1;
-
-end`},
+c0 = exp(b(1));
+k = -b(2);`},
 {id:"regressao_multipla", nome:"Regressão Linear Múltipla", desc:"Ajusta y = b0+b1x1+...+bpxp via equações normais (X'X)b = X'y, resolvidas por Solucao_cholesky.", formula:
 `y = b0 + b1*x1 + b2*x2 + ... + bp*xp + erro
 
@@ -430,13 +409,17 @@ const EXERC_AJUSTE = [
 {id:"exa1", nome:"Reta por mínimos quadrados", desc:"Ajuste uma reta aos pontos abaixo e calcule r².  x: 1 2 3 4 5   y: 11.1842 4.3165 3.3969 2.7738 1.6344", codigo:`x = [1 2 3 4 5];
 y = [11.1842 4.3165 3.3969 2.7738 1.6344];
 
-[b0, b1, r2, s2] = regressao_linear(x, y);
+[b, r2, s2] = regressao_linear(x, y);
 
-fprintf('b0 = %.4f  b1 = %.4f  r2 = %.4f  s2 = %.6f\\n', b0, b1, r2, s2);`},
+fprintf('b0 = %.4f  b1 = %.4f  r2 = %.4f  s2 = %.6f\\n', b(1), b(2), r2, s2);`},
 {id:"exa2", nome:"Reação química de 1ª ordem", desc:"c = c0·e^(-kt). Determine c0 e k.  t: 0.1 0.2 0.3 0.4 0.5   c: 0.56 0.32 0.21 0.11 0.08  (resposta esperada: c0 ≈ 0,892 ; k ≈ 4,96)", codigo:`t = [0.1 0.2 0.3 0.4 0.5];
 c = [0.56 0.32 0.21 0.11 0.08];
 
-[c0, k] = ajuste_exponencial(t, c);
+y = log(c);
+[b, r2, s2] = regressao_linear(t, y);
+
+c0 = exp(b(1));
+k = -b(2);
 
 fprintf('c0 = %.4f   k = %.4f\\n', c0, k);`},
 {id:"exa4", nome:"Regressão múltipla (vendas)", desc:"Ajuste y = b0+b1x1+b2x2 para vendas em função da quantidade de clientes (x1) e da renda média (x2).  x1: 68 45 91 48 47 66 50 52   x2: 17 16 18 16 17 18 17 17   y: 174 164 244 154 182 208 163 145", codigo:`X = [68 17; 45 16; 91 18; 48 16; 47 17; 66 18; 50 17; 52 17];
@@ -515,11 +498,11 @@ function nonEmptyLines(text){return text.split("\n").filter(l=>l.trim()).length;
 /*ENDPURE*/
 
 /* ---------- estado ---------- */
-let S = {round:1, counts:{}, best:{}, total:{}, meta:5};
+let S = {round:1, counts:{}, best:{}, total:{}, meta:20};
 try{ const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); S=Object.assign(S,o);} }catch(e){}
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 function cnt(id){return S.counts[id]||0;}
-function META(){return S.meta||5;}
+function META(){return S.meta||20;}
 let cur = 0, t0 = null, tick = null;
 
 /* ---------- lista e cabecalho ---------- */
@@ -638,7 +621,7 @@ $("b-peek").addEventListener("click",()=>{
   const b=$("b-peek"), on=$("ref").hidden; $("ref").hidden=!on; $("pair").classList.toggle("side",on); b.setAttribute("aria-pressed",String(on));
   b.textContent = on ? "Esconder referência" : "Ver referência";
 });
-$("sel-meta").addEventListener("change",e=>{S.meta=parseInt(e.target.value,10)||5; save(); renderAll();});
+$("sel-meta").addEventListener("change",e=>{S.meta=parseInt(e.target.value,10)||20; save(); renderAll();});
 $("b-newround").addEventListener("click",()=>{S.round++; S.counts={}; save(); renderAll(); say("Rodada "+S.round+" iniciada.");});
 $("b-reset").addEventListener("click",()=>{S={round:1,counts:{},best:{},total:{},meta:META()}; save(); renderAll(); say("Progresso zerado.");});
 

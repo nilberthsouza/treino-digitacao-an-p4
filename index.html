@@ -22,8 +22,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);fo
 header{display:flex;flex-direction:column;gap:6px;text-align:center}
 h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
 .sub{margin:0;color:var(--muted);font-size:15px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:620px){.cards{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media (max-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.cards{grid-template-columns:1fr}}
 a.card{appearance:none;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);
   border-radius:14px;padding:24px 20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s, transform .15s}
 a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
@@ -46,12 +47,17 @@ footer a{color:var(--muted)}
     <a class="card" href="Treino de Digitação - Ajuste de Curvas.html">
       <div class="icon">A</div>
       <b>Ajuste de Curvas</b>
-      <span>Cholesky/LU, regressão linear, exponencial, múltipla, polinomial e Akaike.</span>
+      <span>Regressão linear, exponencial, múltipla, polinomial e Akaike (Cholesky/LU como referência).</span>
     </a>
     <a class="card" href="Treino de Digitação - Integração Numérica.html">
       <div class="icon">I</div>
       <b>Integração Numérica</b>
-      <span>Newton-Cotes, Simpson 1/3 e 3/8, Gauss-Legendre e integral dupla.</span>
+      <span>Newton-Cotes (simples e composta), Gauss-Legendre e integral dupla.</span>
+    </a>
+    <a class="card" href="Treino de Digitação - Desafio f(x).html">
+      <div class="icon">f</div>
+      <b>Desafio: Montar f(x)</b>
+      <span>Treina .^, .* e ./ — certo/errado, complete os operadores, escreva tudo.</span>
     </a>
   </div>
 

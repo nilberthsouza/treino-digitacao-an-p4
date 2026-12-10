@@ -6,13 +6,16 @@ Treino de digitação de algoritmos de Análise Numérica (Prova 4), na ordem em
 
 ## Conteúdo
 
-- **[index.html](index.html)** — menu inicial, escolhe entre os dois treinos abaixo.
-- **Ajuste de Curvas** — Cholesky/LU (resolução de sistemas), Regressão Linear Simples (r², s²), Ajuste Exponencial, Regressão Linear Múltipla, Regressão Polinomial, Critério de Akaike (AIC/AICc).
-- **Integração Numérica** — Newton-Cotes (fórmula geral + coeficientes de Cotes), 1/3 e 3/8 de Simpson (regra simples e composta), Regra do Trapézio Composta, Quadratura de Gauss-Legendre, Integral Dupla (regra simples e composta).
+- **[index.html](index.html)** — menu inicial, escolhe entre os três módulos abaixo.
+- **Ajuste de Curvas** — Regressão Linear Simples (via Cholesky, com r² e s²), Transformação Não Linear (exponencial), Regressão Linear Múltipla, Regressão Polinomial, Critério de Akaike (AIC/AICc). Cholesky/LU aparecem só como referência (resolução de sistemas), não como item de treino.
+- **Integração Numérica** — Newton-Cotes Regra Simples e Regra Composta (fórmula geral + coeficientes de Cotes, cobrindo Trapézio/1-3/3-8 Simpson como casos particulares), Quadratura de Gauss-Legendre, Integral Dupla (regra simples e composta).
+- **Desafio: Montar f(x)** — treino à parte focado em quando usar `.^`, `.*` e `./` ao escrever f(x) em Octave, com 3 modos: Certo ou Errado, Complete os Operadores e Escreva Tudo.
 
 ## Como usar
 
-Escolha um algoritmo na lista lateral, escreva o código de memória no editor e clique em **Concluir repetição** (ou `Ctrl+Enter`) para registrar. **Ver referência** mostra o código oficial lado a lado para conferência. O progresso (contagens, melhores tempos, rodadas) fica salvo no `localStorage` do navegador.
+Nos dois treinos de algoritmo: escolha um item na lista lateral, escreva o código de memória no editor e clique em **Concluir repetição** (ou `Ctrl+Enter`) para registrar. **Ver referência** mostra o código oficial lado a lado para conferência. O progresso (contagens, melhores tempos, rodadas) fica salvo no `localStorage` do navegador.
+
+No Desafio f(x): escolha o modo nas abas, responda e clique em **Próxima pergunta** para continuar.
 
 ## img/
 

@@ -1,0 +1,352 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Treino de Digitação - Desafio f(x)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --fg:#15202B; --muted:#566474; --line:#D3DAE1;
+  --accent:#0B6B63; --accent-fg:#FFFFFF; --accent-soft:#DCEFEC;
+  --code-bg:#14202B; --code-fg:#E6EAEE; --caret:#8FE0D6;
+  --ok:#17803D; --ok-soft:#DCF3E4; --bad:#B3261E; --bad-soft:#FBE4E2;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151C; --surface:#151F29; --fg:#E6EAEE; --muted:#93A0AE; --line:#26323E;
+    --accent:#3CBFB1; --accent-fg:#07201D; --accent-soft:#12302D;
+    --code-bg:#0A1015; --code-fg:#E6EAEE;
+    --ok:#52C77A; --ok-soft:#113524; --bad:#F2887E; --bad-soft:#3A1715;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#151F29; --fg:#E6EAEE; --muted:#93A0AE; --line:#26323E;
+  --accent:#3CBFB1; --accent-fg:#07201D; --accent-soft:#12302D;
+  --code-bg:#0A1015; --code-fg:#E6EAEE;
+  --ok:#52C77A; --ok-soft:#113524; --bad:#F2887E; --bad-soft:#3A1715;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.back{font-size:14px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14.5px;line-height:1.55}
+.note b{color:var(--fg)}
+.note code{font-family:var(--font-code);background:var(--code-bg);color:var(--code-fg);padding:1px 6px;border-radius:5px;font-size:13.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;border-radius:999px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.tab[aria-current="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;color:var(--muted)}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+.math{font-size:clamp(19px,4.2vw,25px);font-weight:600;text-align:center;padding:18px 10px;background:var(--code-bg);color:var(--code-fg);border-radius:12px;font-family:var(--font-code)}
+.math .vars{display:block;margin-top:6px;font-size:13px;font-weight:400;color:var(--muted)}
+.codeblock{font-family:var(--font-code);font-size:15.5px;background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:16px 18px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.blankin{width:3.4em;text-align:center;font:inherit;font-family:var(--font-code);font-size:inherit;background:rgba(255,255,255,.08);color:var(--code-fg);border:1px solid var(--muted);border-radius:5px;padding:1px 2px;margin:0 1px}
+.blankin:focus{outline:2px solid var(--caret);border-color:var(--caret)}
+.blankin.ok{border-color:var(--ok);background:rgba(23,128,61,.18)}
+.blankin.bad{border-color:var(--bad);background:rgba(179,38,30,.18)}
+textarea.answer{width:100%;min-height:76px;font-family:var(--font-code);font-size:15.5px;background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;resize:vertical}
+textarea.answer:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.result{border-radius:10px;padding:12px 16px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.result.ok{background:var(--ok-soft);color:var(--ok)}
+.result.bad{background:var(--bad-soft);color:var(--bad)}
+.result .expl{color:var(--fg);font-weight:400;display:block;margin-top:4px}
+.ans-compare{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+.ans-compare .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.ans-compare pre{margin:2px 0 0;font-family:var(--font-code);font-size:14.5px;background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Desafio: Montar f(x) em Octave</h1>
+      <p class="sub">Treina decidir quando usar <code style="font-family:var(--font-code)">.^</code>, <code style="font-family:var(--font-code)">.*</code> e <code style="font-family:var(--font-code)">./</code> ao escrever f(x) — não os algoritmos em si.</p>
+    </div>
+    <a class="back" href="index.html">&larr; Menu</a>
+  </header>
+
+  <div class="note">
+    <b>Por que .^ e não ^?</b> Quando <code>x</code> é um vetor de vários pontos (como ao avaliar f em todo um intervalo para integração, ou f(xi,yi) na regressão), <code>x^3</code> tenta uma <b>potência de matriz</b> — só funciona se x for escalar. <code>x.^3</code> eleva <b>cada elemento</b> ao cubo, que é quase sempre o que você quer. A mesma lógica vale para <code>.*</code> (produto elemento a elemento) e <code>./</code> (divisão elemento a elemento) sempre que pelo menos um dos dois lados for um vetor. Entre um número e uma variável (ex.: <code>2*x</code>) o ponto não faz diferença — pode usar <code>*</code> normalmente.
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Modo">
+    <button class="tab" type="button" data-mode="certo" aria-current="true">Certo ou Errado</button>
+    <button class="tab" type="button" data-mode="lacunas">Complete os Operadores</button>
+    <button class="tab" type="button" data-mode="completa">Escreva Tudo</button>
+  </div>
+
+  <div class="stats" aria-live="polite">
+    <span>Modo atual: <b id="st-mode">Certo ou Errado</b></span>
+    <span>Acertos <b id="st-score">0</b> de <b id="st-total">0</b></span>
+  </div>
+
+  <section class="card" id="quiz"></section>
+</div>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+const KEY = "cn-treino-fx-v1";
+
+/* ---------- banco de expressoes ---------- */
+/* code: forma vetorizada correta em Octave, assumindo x (e y) podem ser vetores. */
+const BANK = [
+  {math:"f(x) = x³ − 2x + 1", vars:["x"], code:"x.^3 - 2*x + 1"},
+  {math:"f(x) = sin(x²) + 1", vars:["x"], code:"sin(x.^2) + 1"},
+  {math:"f(x) = e^(−x²)", vars:["x"], code:"exp(-x.^2)"},
+  {math:"f(x) = x·eˣ", vars:["x"], code:"x.*exp(x)"},
+  {math:"f(x) = (x² + 1)/(x + 2)", vars:["x"], code:"(x.^2+1)./(x+2)"},
+  {math:"f(x) = cos(x)·x²", vars:["x"], code:"cos(x).*x.^2"},
+  {math:"f(x) = 1/(1 + x²)", vars:["x"], code:"1./(1+x.^2)"},
+  {math:"f(x) = √x · ln(x)", vars:["x"], code:"sqrt(x).*log(x)"},
+  {math:"f(x) = x⁴ − 3x³ + 2x − 5", vars:["x"], code:"x.^4 - 3*x.^3 + 2*x - 5"},
+  {math:"f(x) = eˣ/(x² + 1)", vars:["x"], code:"exp(x)./(x.^2+1)"},
+  {math:"f(x) = sin(x)·cos(x)", vars:["x"], code:"sin(x).*cos(x)"},
+  {math:"f(x) = (x − 1)²·(x + 1)", vars:["x"], code:"(x-1).^2.*(x+1)"},
+  {math:"f(x) = x³/eˣ", vars:["x"], code:"x.^3./exp(x)"},
+  {math:"f(x) = tan(x) + x²", vars:["x"], code:"tan(x) + x.^2"},
+  {math:"f(x) = ln(x² + 1)", vars:["x"], code:"log(x.^2+1)"},
+  {math:"f(x) = (2x + 1)³", vars:["x"], code:"(2*x+1).^3"},
+  {math:"f(x) = −3x/e^(x³)", vars:["x"], code:"-3*x./exp(x.^3)"},
+  {math:"f(x) = (x² − 1)/(x² + 1)", vars:["x"], code:"(x.^2-1)./(x.^2+1)"},
+  {math:"f(x,y) = x·y²", vars:["x","y"], code:"x.*y.^2"},
+  {math:"f(x,y) = (x³ + y)·e^((x+2)y)", vars:["x","y"], code:"(x.^3+y).*exp((x+2).*y)"},
+  {math:"f(x,y) = (x + 2)·y·sin(x² + y)", vars:["x","y"], code:"(x+2).*y.*sin(x.^2+y)"},
+  {math:"f(x,y) = x²·y³ + x", vars:["x","y"], code:"x.^2.*y.^3 + x"},
+  {math:"f(x,y) = e^(x+y)/(x − y)", vars:["x","y"], code:"exp(x+y)./(x-y)"},
+  {math:"f(x,y) = sin(x)·cos(y)", vars:["x","y"], code:"sin(x).*cos(y)"},
+];
+
+/* ---------- utilitarios ---------- */
+const OPRE = /\.\^|\.\*|\.\/|\^|\*|\//g;
+function norm(s){ return (s||"").replace(/\s+/g,""); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function flipOp(op){
+  return {'.^':'^','.*':'*','./':'/','^':'.^','*':'.*','/':'./'}[op];
+}
+// gera uma variante com UM operador trocado (dotted <-> non-dotted), ou null se nao houver operador
+function mutate(code){
+  const matches = [...code.matchAll(OPRE)];
+  if(!matches.length) return null;
+  const m = pick(matches);
+  const op = m[0], repl = flipOp(op), idx = m.index;
+  const mutated = code.slice(0,idx) + repl + code.slice(idx+op.length);
+  return {mutated, from:op, to:repl};
+}
+
+/* ---------- estado ---------- */
+let S = {score:0,total:0,mode:"certo"};
+try{ const raw=localStorage.getItem(KEY); if(raw){ S=Object.assign(S,JSON.parse(raw)); } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+const MODE_NAMES = {certo:"Certo ou Errado", lacunas:"Complete os Operadores", completa:"Escreva Tudo"};
+let cur = null; // item atual
+let curWrong = null; // para o modo "certo": {mutated,from,to} ou null se a pergunta e a correta
+
+function renderStats(){
+  $("st-mode").textContent = MODE_NAMES[S.mode];
+  $("st-score").textContent = S.score;
+  $("st-total").textContent = S.total;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current", String(b.dataset.mode===S.mode)));
+}
+
+function registerResult(correct){
+  S.total++; if(correct) S.score++;
+  save(); renderStats();
+}
+
+function newQuestion(){
+  cur = pick(BANK);
+  if(S.mode==="certo"){
+    const showWrong = Math.random() < 0.5;
+    curWrong = showWrong ? mutate(cur.code) : null;
+    if(showWrong && !curWrong) curWrong=null; // sem operador p/ mutar (nao deveria acontecer no banco)
+  }
+  renderQuiz();
+}
+
+function varsLine(vars){
+  return vars.length>1 ? vars.join(", ")+" podem ser vetores (ex.: malha de pontos)" : vars[0]+" pode ser um vetor (varios pontos ao mesmo tempo)";
+}
+
+function renderQuiz(){
+  const root = $("quiz");
+  root.innerHTML = "";
+  const mathDiv = document.createElement("div");
+  mathDiv.className = "math";
+  mathDiv.innerHTML = esc(cur.math) + '<span class="vars">'+esc(varsLine(cur.vars))+'</span>';
+  root.appendChild(mathDiv);
+
+  if(S.mode==="certo") renderCerto(root);
+  else if(S.mode==="lacunas") renderLacunas(root);
+  else renderCompleta(root);
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---------- modo: certo ou errado ---------- */
+function renderCerto(root){
+  const shown = curWrong ? curWrong.mutated : cur.code;
+  const codeBox = document.createElement("div");
+  codeBox.className = "codeblock";
+  codeBox.style.marginTop = "14px";
+  codeBox.textContent = shown;
+  root.appendChild(codeBox);
+
+  const row = document.createElement("div");
+  row.className = "row"; row.style.marginTop="14px";
+  const bOk = document.createElement("button"); bOk.className="btn ok"; bOk.type="button"; bOk.textContent="Certo";
+  const bBad = document.createElement("button"); bBad.className="btn bad"; bBad.type="button"; bBad.textContent="Errado";
+  row.appendChild(bOk); row.appendChild(bBad);
+  root.appendChild(row);
+
+  const resultBox = document.createElement("div");
+  resultBox.style.marginTop = "14px";
+  root.appendChild(resultBox);
+
+  function answer(userSaysOk){
+    const actuallyOk = !curWrong;
+    const correct = (userSaysOk===actuallyOk);
+    registerResult(correct);
+    bOk.disabled = true; bBad.disabled = true;
+    resultBox.innerHTML = "";
+    const r = document.createElement("div");
+    r.className = "result " + (correct?"ok":"bad");
+    let msg = correct ? "Certo! " : "Essa não. ";
+    msg += actuallyOk ? "O código estava correto." : "O código estava ERRADO.";
+    let expl = "";
+    if(!actuallyOk){
+      expl = 'Trocamos <code style="font-family:var(--font-code)">'+esc(curWrong.from)+'</code> por <code style="font-family:var(--font-code)">'+esc(curWrong.to)+'</code> — '+
+        (curWrong.from.includes(".") ? "isso tira a operação elemento-a-elemento (vira operação de matriz, só funciona em casos especiais)." : "isso adiciona um ponto que nem sempre é necessário, mas aqui muda o comportamento com vetor.");
+    }
+    r.innerHTML = "<span>"+msg+(expl?'<span class="expl">'+expl+'</span>':"")+'<span class="ans-compare"><span class="lbl">Código correto</span><pre>'+esc(cur.code)+'</pre></span></span>';
+    resultBox.appendChild(r);
+    const next = document.createElement("button");
+    next.className="btn primary"; next.type="button"; next.textContent="Próxima pergunta"; next.style.marginTop="12px";
+    next.addEventListener("click", newQuestion);
+    resultBox.appendChild(next);
+  }
+  bOk.addEventListener("click", ()=>answer(true));
+  bBad.addEventListener("click", ()=>answer(false));
+}
+
+/* ---------- modo: complete os operadores ---------- */
+function renderLacunas(root){
+  const code = cur.code;
+  const matches = [...code.matchAll(OPRE)];
+  const box = document.createElement("div");
+  box.className = "codeblock"; box.style.marginTop="14px";
+  let lastIndex = 0;
+  const inputs = [];
+  matches.forEach((m,i)=>{
+    box.appendChild(document.createTextNode(code.slice(lastIndex,m.index)));
+    const inp = document.createElement("input");
+    inp.type="text"; inp.className="blankin"; inp.setAttribute("aria-label","operador "+(i+1));
+    inp.autocomplete="off"; inp.spellcheck=false; inp.maxLength=2;
+    inputs.push({el:inp, correct:m[0]});
+    box.appendChild(inp);
+    lastIndex = m.index + m[0].length;
+  });
+  box.appendChild(document.createTextNode(code.slice(lastIndex)));
+  root.appendChild(box);
+
+  const row = document.createElement("div");
+  row.className="row"; row.style.marginTop="14px";
+  const bCheck = document.createElement("button"); bCheck.className="btn primary"; bCheck.type="button"; bCheck.textContent="Conferir";
+  row.appendChild(bCheck);
+  root.appendChild(row);
+
+  const resultBox = document.createElement("div");
+  resultBox.style.marginTop="14px";
+  root.appendChild(resultBox);
+
+  bCheck.addEventListener("click", ()=>{
+    let allOk = true;
+    inputs.forEach(({el,correct})=>{
+      const ok = norm(el.value)===correct;
+      el.classList.toggle("ok", ok);
+      el.classList.toggle("bad", !ok);
+      if(!ok) allOk = false;
+    });
+    registerResult(allOk);
+    bCheck.disabled = true;
+    inputs.forEach(({el})=>el.disabled = true);
+    resultBox.innerHTML = "";
+    const r = document.createElement("div");
+    r.className = "result " + (allOk?"ok":"bad");
+    r.innerHTML = (allOk ? "Tudo certo!" : "Tem operador errado — veja os campos em vermelho.") +
+      '<span class="ans-compare"><span class="lbl">Código completo</span><pre>'+esc(cur.code)+'</pre></span>';
+    resultBox.appendChild(r);
+    const next = document.createElement("button");
+    next.className="btn primary"; next.type="button"; next.textContent="Próxima pergunta"; next.style.marginTop="12px";
+    next.addEventListener("click", newQuestion);
+    resultBox.appendChild(next);
+  });
+}
+
+/* ---------- modo: escreva tudo ---------- */
+function renderCompleta(root){
+  const ta = document.createElement("textarea");
+  ta.className = "answer"; ta.style.marginTop="14px";
+  ta.spellcheck=false; ta.autocomplete="off";
+  ta.placeholder = "Escreva a expressão vetorizada de f("+cur.vars.join(",")+") em Octave...";
+  root.appendChild(ta);
+
+  const row = document.createElement("div");
+  row.className="row"; row.style.marginTop="14px";
+  const bCheck = document.createElement("button"); bCheck.className="btn primary"; bCheck.type="button"; bCheck.textContent="Conferir";
+  row.appendChild(bCheck);
+  root.appendChild(row);
+
+  const resultBox = document.createElement("div");
+  resultBox.style.marginTop="14px";
+  root.appendChild(resultBox);
+
+  bCheck.addEventListener("click", ()=>{
+    const user = ta.value;
+    const correct = norm(user)===norm(cur.code);
+    registerResult(correct);
+    bCheck.disabled = true; ta.disabled = true;
+    resultBox.innerHTML = "";
+    const r = document.createElement("div");
+    r.className = "result " + (correct?"ok":"bad");
+    r.innerHTML = (correct ? "Certo! Igual à forma vetorizada esperada." : "Não bateu com a forma esperada — compare abaixo (pequenas variações válidas podem ainda existir, use seu julgamento).") +
+      '<span class="ans-compare"><span class="lbl">Sua resposta</span><pre>'+esc(user||"(vazio)")+'</pre><span class="lbl">Esperado</span><pre>'+esc(cur.code)+'</pre></span>';
+    resultBox.appendChild(r);
+    const next = document.createElement("button");
+    next.className="btn primary"; next.type="button"; next.textContent="Próxima pergunta"; next.style.marginTop="12px";
+    next.addEventListener("click", newQuestion);
+    resultBox.appendChild(next);
+  });
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    S.mode = b.dataset.mode; save(); renderStats(); newQuestion();
+  });
+});
+
+/* ---------- inicio ---------- */
+renderStats();
+newQuestion();
+</script>
+
+</body></html>
