@@ -443,6 +443,7 @@ const KEY = "cn-treino-ajuste-v1";
 
 /*PURE*/
 const OPEN = /^(for|while|if|switch|try)\b/;
+const END_RE = /^(endfunction|endfor|endwhile|endif|endswitch|endparfor|end_try_catch|end)\b/;
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function splitLine(line){
   const segs=[]; let buf="", inS=false, prev="";
@@ -460,7 +461,7 @@ function splitLine(line){
   if(buf) segs.push({t:buf,s:inS});
   return {segs, com:""};
 }
-const TOK=/\b(function|for|end|if|else|elseif|while|break|return|switch|case|otherwise|continue|hold|on)\b|\b(\d+\.?\d*(?:[eE][-+]?\d+)?)\b/g;
+const TOK=/\b(function|for|endfunction|endfor|endwhile|endif|endswitch|endparfor|end_try_catch|end|if|else|elseif|while|break|return|switch|case|otherwise|continue|hold|on)\b|\b(\d+\.?\d*(?:[eE][-+]?\d+)?)\b/g;
 function highlightLine(line){
   const {segs,com}=splitLine(line);
   let out="";
@@ -489,11 +490,11 @@ function closeIndent(lines, idx){
   for (let i=0;i<idx;i++){
     const t = codeOnly(lines[i]);
     if (OPEN.test(t)) depth++;
-    else if (/^end\b/.test(t)) depth = Math.max(0, depth-1);
+    else if (END_RE.test(t)) depth = Math.max(0, depth-1);
   }
   return " ".repeat(4*Math.max(0, depth-1));
 }
-function isCloser(line){return /^(end|else|elseif)\b/.test(line.trim());}
+function isCloser(line){return END_RE.test(line.trim()) || /^(else|elseif)\b/.test(line.trim());}
 function nonEmptyLines(text){return text.split("\n").filter(l=>l.trim()).length;}
 /*ENDPURE*/
 
