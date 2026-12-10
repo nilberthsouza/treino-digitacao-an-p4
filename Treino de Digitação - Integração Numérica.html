@@ -164,51 +164,28 @@ details.formula pre{background:var(--code-bg);color:var(--code-fg);border-radius
 
 <script>
 const INTEGRACAO = [
-{id:"newton_cotes_simples", nome:"Newton-Cotes — Regra Simples (Fórmula Geral + Coeficientes de Cotes)", desc:"Um único polinômio interpolador de grau n sobre todo [a,b]. Trapézio, 1/3 e 3/8 de Simpson são casos particulares (n=1,2,3) da mesma tabela de coeficientes.", formula:
+{id:"newton_cotes_simples", nome:"Newton-Cotes — Regra Simples (coeficientes consultados na tabela)", desc:"Um único polinômio interpolador de grau n sobre todo [a,b]. dn e o vetor c vêm da tabela de Cotes (consulta, não decora) e entram como parâmetro.", formula:
 `Imagem abaixo: fórmula geral exatamente como cai na prova.
 
 In = (n*h/dn) * soma(i=0 a n, ci*yi)      h = (b-a)/n
 
-dn = soma(i=0 a n, ci)
+dn e c = [c0 c1 ... cn] sao CONSULTADOS na tabela (nao calculados
+no codigo) e passados como parametro:
 
-Casos particulares (grau do polinomio interpolador = n):
-  n=1 -> Regra do Trapezio    (dn=2,   c = 1 1)
-  n=2 -> Regra de 1/3 Simpson (dn=6,   c = 1 4 1)
-  n=3 -> Regra de 3/8 Simpson (dn=8,   c = 1 3 3 1)
-  n=4 -> dn=90,   c = 7 32 12 32 7
-  n=5 -> dn=288,  c = 19 75 50 50 75 19
-  n=6 -> dn=840,  c = 41 216 27 272 27 216 41
-  (coeficientes simetricos: ci = c(n-i); tabela completa ate n=10 no codigo)`, imgs:["img/newton_cotes_formula_prova.png"], codigo:`function [Integral, Info] = newton_cotes_simples(a, b, n)
+  n=1 -> Trapezio    dn=2,   c=[1 1]
+  n=2 -> 1/3 Simpson dn=6,   c=[1 4 1]
+  n=3 -> 3/8 Simpson dn=8,   c=[1 3 3 1]
+  n=4 ->             dn=90,  c=[7 32 12 32 7]
+  n=5 ->             dn=288, c=[19 75 50 50 75 19]
+  n=6 ->             dn=840, c=[41 216 27 272 27 216 41]
+  (coeficientes simetricos: ci = c(n-i); tabela completa ate n=10 na
+  imagem/material de referencia da prova)`, imgs:["img/newton_cotes_formula_prova.png"], codigo:`function [Integral, Info] = newton_cotes_simples(a, b, n, dn, c)
 
 Info = 0;
-if n < 1 || n > 10
+if n < 1 || length(c) ~= n+1
   Info = -1;
   Integral = 0;
   return;
-endif
-
-d(1) = 2; d(2) = 6; d(3) = 8; d(4) = 90; d(5) = 288; d(6) = 840;
-d(7) = 17280; d(8) = 28350; d(9) = 89600; d(10) = 598752;
-
-c(1) = 1; c(2) = 1; c(3) = 4; c(4) = 1; c(5) = 3; c(6) = 7; c(7) = 32;
-c(8) = 12; c(9) = 19; c(10) = 75; c(11) = 50; c(12) = 41; c(13) = 216;
-c(14) = 27; c(15) = 272; c(16) = 751; c(17) = 3577; c(18) = 1323;
-c(19) = 2989; c(20) = 989; c(21) = 5888; c(22) = -928; c(23) = 10496;
-c(24) = -4540; c(25) = 2857; c(26) = 15741; c(27) = 1080; c(28) = 19344;
-c(29) = 5778; c(30) = 16067; c(31) = 106300; c(32) = -48525;
-c(33) = 272400; c(34) = -260550; c(35) = 427368;
-
-dn = d(n);
-resto = mod(n, 2);
-p = floor(n*(n + 2)/4 + resto);
-n12 = floor((n + 1)/2) - 1;
-
-for i = 0:n12
-  VetC(i+1) = c(p+i);
-  VetC(n+1-i) = c(p+i);
-endfor
-if resto == 0
-  VetC(n/2 + 1) = c(p + n/2);
 endif
 
 h = (b - a)/n;
@@ -216,55 +193,27 @@ Soma = 0;
 for i = 0:n
   x = a + i*h;
   y = f(x);
-  Soma = Soma + VetC(i+1)*y;
+  Soma = Soma + c(i+1)*y;
 endfor
 
 Integral = n*h/dn*Soma;
 
 endfunction`},
-{id:"newton_cotes_composta", nome:"Newton-Cotes — Regra Composta (mesmos Coeficientes de Cotes)", desc:"Divide [a,b] em m subintervalos (m múltiplo de n) e emenda m/n polinômios de grau n. Nos pontos de junção entre painéis vizinhos, o coeficiente dobra (o ponto pertence aos dois polinômios).", formula:
-`Mesma tabela de coeficientes ci, dn da regra simples (n = grau do
-polinomio de cada painel). Divide-se [a,b] em m subintervalos, m
-multiplo de n (m/n paineis). No ponto de juncao entre dois paineis
-vizinhos, os coeficientes se somam: la o peso vira 2*c0.
+{id:"newton_cotes_composta", nome:"Newton-Cotes — Regra Composta (mesmos coeficientes consultados)", desc:"Divide [a,b] em m subintervalos (m múltiplo de n) e emenda m/n polinômios de grau n. dn e c vêm da mesma tabela, consultados e passados como parâmetro. Nos pontos de junção entre painéis vizinhos, o coeficiente dobra.", formula:
+`Mesmos dn, c = [c0..cn] da regra simples (consultados na tabela,
+n = grau do polinomio de cada painel). Divide-se [a,b] em m
+subintervalos, m multiplo de n (m/n paineis). No ponto de juncao
+entre dois paineis vizinhos, os coeficientes se somam: la o peso
+vira 2*c0.
 
 In = (n*h/dn) * soma(i=0 a m, ci*yi)      h = (b-a)/m
 
   n=1 -> Trapezio composta       (m qualquer >= 1)
   n=2 -> 1/3 de Simpson composta  (m par)
-  n=3 -> 3/8 de Simpson composta  (m multiplo de 3)`, codigo:`function [Integral, Info] = newton_cotes_composta(a, b, n, m)
+  n=3 -> 3/8 de Simpson composta  (m multiplo de 3)`, codigo:`function [Integral, Info] = newton_cotes_composta(a, b, n, m, dn, c)
 
 Integral = 0;
 Info = 0;
-
-if n < 1 || n > 10
-  Info = -1;
-  return;
-endif
-
-d(1) = 2; d(2) = 6; d(3) = 8; d(4) = 90; d(5) = 288; d(6) = 840;
-d(7) = 17280; d(8) = 28350; d(9) = 89600; d(10) = 598752;
-
-c(1) = 1; c(2) = 1; c(3) = 4; c(4) = 1; c(5) = 3; c(6) = 7; c(7) = 32;
-c(8) = 12; c(9) = 19; c(10) = 75; c(11) = 50; c(12) = 41; c(13) = 216;
-c(14) = 27; c(15) = 272; c(16) = 751; c(17) = 3577; c(18) = 1323;
-c(19) = 2989; c(20) = 989; c(21) = 5888; c(22) = -928; c(23) = 10496;
-c(24) = -4540; c(25) = 2857; c(26) = 15741; c(27) = 1080; c(28) = 19344;
-c(29) = 5778; c(30) = 16067; c(31) = 106300; c(32) = -48525;
-c(33) = 272400; c(34) = -260550; c(35) = 427368;
-
-dn = d(n);
-resto = mod(n, 2);
-p = floor(n*(n + 2)/4 + resto);
-n12 = floor((n + 1)/2) - 1;
-
-for i = 0:n12
-  VetC(i+1) = c(p+i);
-  VetC(n+1-i) = c(p+i);
-endfor
-if resto == 0
-  VetC(n/2 + 1) = c(p + n/2);
-endif
 
 if mod(m, n) ~= 0 || m < n
   Info = -10;
@@ -277,7 +226,7 @@ for i = 0:m
   x = a + i*h;
   y = f(x);
   j = j + 1;
-  k = VetC(j);
+  k = c(j);
   if (mod(i, n) == 0) && (i ~= 0) && (i ~= m)
     k = k + k;
     j = 1;
@@ -459,23 +408,23 @@ endfunction`}
 ];
 
 const EXERC_INTEGRACAO = [
-{id:"exi1", nome:"Trapézio x polinômio cúbico", desc:"Calcule ∫[0,2] (x³ - 2x + 1) dx pela regra do trapézio simples (newton_cotes_simples com n=1) e compare com o valor exato.", codigo:`function z = f(x)
+{id:"exi1", nome:"Trapézio x polinômio cúbico", desc:"Calcule ∫[0,2] (x³ - 2x + 1) dx pela regra do trapézio simples (newton_cotes_simples com n=1, dn=2, c=[1 1]) e compare com o valor exato.", codigo:`function z = f(x)
   z = x.^3 - 2*x + 1;
 endfunction
 
 a = 0; b = 2;
 
-[I_trap, Info] = newton_cotes_simples(a, b, 1);
+[I_trap, Info] = newton_cotes_simples(a, b, 1, 2, [1 1]);
 I_exato = integral(@f, a, b);
 
 fprintf('Trapezio: %.4f   Exato: %.4f\\n', I_trap, I_exato);`},
-{id:"exi2", nome:"Simpson 1/3 composta x ln(x)", desc:"Use newton_cotes_composta com n=2 (1/3 Simpson) e m=4 subintervalos para aproximar ∫[1,3] ln(x) dx.", codigo:`function z = f(x)
+{id:"exi2", nome:"Simpson 1/3 composta x ln(x)", desc:"Use newton_cotes_composta com n=2, dn=6, c=[1 4 1] (1/3 Simpson) e m=4 subintervalos para aproximar ∫[1,3] ln(x) dx.", codigo:`function z = f(x)
   z = log(x);
 endfunction
 
 a = 1; b = 3;
 
-[I, Info] = newton_cotes_composta(a, b, 2, 4);
+[I, Info] = newton_cotes_composta(a, b, 2, 4, 6, [1 4 1]);
 
 fprintf('Simpson 1/3 composta (m=4): %.4f\\n', I);`},
 {id:"exi3", nome:"Gauss-Legendre (n=2)", desc:"Calcule ∫[0, 2.5] (x³ - 4x² + 5x - 12) dx pelo método de Gauss-Legendre com 2 pontos. Resposta esperada: -25,4427.", codigo:`function z = f(x)
