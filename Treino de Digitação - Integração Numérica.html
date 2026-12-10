@@ -226,12 +226,12 @@ In = (n*h/dn) * soma(i=0 a m, ci*yi)      h = (b-a)/m
 
 Info (flag de erro):
   Info = 0   -> deu tudo certo, pode usar Integral
-  Info = -10 -> m nao e multiplo de n, ou m < n (nao da pra encaixar
+  Info = -1 -> m nao e multiplo de n, ou m < n (nao da pra encaixar
   m/n paineis inteiros de tamanho n) — Integral NAO e confiavel`, codigo:`function [Integral, Info] = newton_cotes_composta(a, b, n, m, dn, c)
 
 Info = 0;
 if mod(m, n) ~= 0 || m < n
-  Info = -10;
+  Info = -1;
   Integral = 0;
   return;
 endif
