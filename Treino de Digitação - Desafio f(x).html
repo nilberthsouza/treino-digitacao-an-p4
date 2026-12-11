@@ -83,13 +83,19 @@ textarea.answer:focus{outline:2px solid var(--accent);border-color:var(--accent)
   </header>
 
   <div class="note">
-    <b>Por que .^ e não ^?</b> Quando <code>x</code> é um vetor de vários pontos (como ao avaliar f em todo um intervalo para integração, ou f(xi,yi) na regressão), <code>x^3</code> tenta uma <b>potência de matriz</b> — só funciona se x for escalar. <code>x.^3</code> eleva <b>cada elemento</b> ao cubo, que é quase sempre o que você quer. A mesma lógica vale para <code>.*</code> (produto elemento a elemento) e <code>./</code> (divisão elemento a elemento) sempre que pelo menos um dos dois lados for um vetor. Entre um número e uma variável (ex.: <code>2*x</code>) o ponto não faz diferença — pode usar <code>*</code> normalmente.
+    <b>Por que .^ e não ^?</b> Quando <code>x</code> é um vetor de vários pontos (como ao avaliar f em todo um intervalo para integração, ou f(xi,yi) na regressão), <code>x^3</code> tenta uma <b>potência de matriz</b> — só funciona se x for escalar. <code>x.^3</code> eleva <b>cada elemento</b> ao cubo, que é quase sempre o que você quer. A mesma lógica vale para <code>.*</code> (produto elemento a elemento) e <code>./</code> (divisão elemento a elemento) sempre que pelo menos um dos dois lados for um vetor. Entre um número e uma variável (ex.: <code>2*x</code>) o ponto não faz diferença — pode usar <code>*</code> normalmente.<br>
+    <b>e elevado a algo:</b> escreva <code>exp(...)</code> (ou <code>e.^(...)</code>). <b>Nível da prova:</b> somas de 3 a 5 termos como <code>7*x.^6 + 9*cos(y.^5) + 5*exp(x.^7)</code>, no estilo das listas do professor. A conferência avalia a expressão de verdade, então qualquer forma equivalente e vetorizada vale (ordem dos termos, <code>2.*x</code>, <code>7.0</code> etc.).
   </div>
 
   <div class="tabs" role="tablist" aria-label="Modo">
     <button class="tab" type="button" data-mode="certo" aria-current="true">Certo ou Errado</button>
     <button class="tab" type="button" data-mode="lacunas">Complete os Operadores</button>
     <button class="tab" type="button" data-mode="completa">Escreva Tudo</button>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Nível">
+    <button class="tab" type="button" data-level="basico" aria-current="true">Básico</button>
+    <button class="tab" type="button" data-level="prova" aria-current="false">Nível da prova (aleatório)</button>
   </div>
 
   <div class="stats" aria-live="polite">
@@ -151,8 +157,117 @@ function mutate(code){
   return {mutated, from:op, to:repl};
 }
 
+/* ---------- avaliador estilo Octave (confere a vetorizacao de verdade) ---------- */
+/* x e y viram vetores de teste: "*", "/" e "^" entre vetores dao erro, como no Octave. */
+const TV = {x:[0.35,0.8,1.15], y:[0.5,0.95,1.3]};
+const FN = {sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,log:Math.log,sqrt:Math.sqrt,abs:Math.abs};
+const isS = (v)=>typeof v==="number";
+const neg = (v)=> isS(v) ? -v : v.map(a=>-a);
+function zip(f,a,b){
+  if(isS(a)&&isS(b)) return f(a,b);
+  const n=(isS(a)?b:a).length;
+  return Array.from({length:n},(_,i)=>f(isS(a)?a:a[i], isS(b)?b:b[i]));
+}
+function binop(op,a,b){
+  const dot = op[0]===".", o = dot?op[1]:op;
+  if(!dot){
+    const ok = o==="*" ? (isS(a)||isS(b)) : o==="/" ? isS(b) : o==="^" ? (isS(a)&&isS(b)) : true;
+    if(!ok) throw new Error('"'+op+'" com vetor é operação de matriz — aqui precisa de ".'+o+'"');
+  }
+  const f = {"+":(p,q)=>p+q,"-":(p,q)=>p-q,"*":(p,q)=>p*q,"/":(p,q)=>p/q,"^":(p,q)=>Math.pow(p,q)}[o];
+  return zip(f,a,b);
+}
+function evalOct(src){
+  const clean = String(src).replace(/\s+/g,"");
+  const toks = clean.match(/\d+(?:\.\d+)?|\.\^|\.\*|\.\/|[A-Za-z_]\w*|[()+\-*\/^]/g) || [];
+  if(!toks.length || toks.join("")!==clean) throw new Error("expressão inválida (símbolo não reconhecido ou vazia)");
+  let p = 0;
+  const peek = ()=>toks[p], next = ()=>toks[p++];
+  function expr(){ let v=term(); while(peek()==="+"||peek()==="-"){ const o=next(); v=binop(o,v,term()); } return v; }
+  function term(){ let v=unary(); while(peek()==="*"||peek()==="/"||peek()===".*"||peek()==="./"){ const o=next(); v=binop(o,v,unary()); } return v; }
+  function unary(){ if(peek()==="-"){ next(); return neg(unary()); } if(peek()==="+"){ next(); return unary(); } return power(); }
+  function power(){
+    let v=prim();
+    while(peek()==="^"||peek()===".^"){
+      const o=next(); let s=false;
+      if(peek()==="-"){ next(); s=true; } else if(peek()==="+") next();
+      let r=prim(); if(s) r=neg(r);
+      v=binop(o,v,r);
+    }
+    return v;
+  }
+  function prim(){
+    const t=next();
+    if(t===undefined) throw new Error("expressão incompleta");
+    if(/^\d/.test(t)) return parseFloat(t);
+    if(t==="("){ const v=expr(); if(next()!==")") throw new Error("parêntese não fechado"); return v; }
+    if(/^[A-Za-z_]/.test(t)){
+      if(FN[t] && peek()==="("){ next(); const v=expr(); if(next()!==")") throw new Error("parêntese não fechado"); return isS(v)?FN[t](v):v.map(FN[t]); }
+      if(t==="x"||t==="y") return TV[t];
+      if(t==="e") return Math.E;
+      if(t==="pi") return Math.PI;
+      throw new Error('"'+t+'" não reconhecido');
+    }
+    throw new Error('símbolo inesperado "'+t+'"');
+  }
+  const v=expr();
+  if(p<toks.length) throw new Error('sobrou "'+toks.slice(p).join("")+'" no fim');
+  return v;
+}
+const close = (a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function same(a,b){
+  if(isS(a)||isS(b)) return isS(a)&&isS(b)&&close(a,b);
+  return a.length===b.length && a.every((v,i)=>close(v,b[i]));
+}
+// {ok, err}: ok se "code" roda sem erro de matriz e da o mesmo valor que "ref"
+function check(code, ref){
+  try{ return {ok:same(evalOct(code), evalOct(ref))}; }
+  catch(e){ return {ok:false, err:e.message}; }
+}
+
+/* ---------- nivel da prova: gerador no estilo do professor ---------- */
+const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup = (n)=>String(n).replace(/\d/g,d=>SUPD[d]);
+const ri = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// exemplos reais trazidos pelo professor (com ".0" e tudo)
+const PROVA_FIXOS = [
+  {math:"f(x,y) = 7x⁶ + 9cos(y⁵) + 2x + 2cos(y¹⁰)", vars:["x","y"], code:"7.0*x.^6.0 + 9.0*cos(y.^5.0) + 2.0*x.^1.0 + 2.0*cos(y.^10.0)"},
+  {math:"f(x) = 10sin(x⁴) + 3x³ + 8x⁶ + 5e^(x⁷)", vars:["x"], code:"10*sin(x.^4) + 3*x.^3 + 8*x.^6 + 5*exp(x.^7)"},
+  {math:"f(x,y) = cos(y⁵) + 8sin(y³) + 10y¹⁰ + 5x²", vars:["x","y"], code:"1.0*cos(y.^5.0) + 8.0*sin(y.^3.0) + 10.0*y.^10.0 + 5.0*x.^2.0"},
+  {math:"f(x) = 5sin(x⁹) + 6x⁶ + 2x¹⁰ + 2x⁷", vars:["x"], code:"5*sin(x.^9) + 6*x.^6 + 2*x.^10 + 2*x.^7"},
+];
+function genProva(){
+  for(;;){
+    const dec = Math.random()<0.5;     // estilo "7.0*x.^6.0"
+    const both = Math.random()<0.5;    // f(x,y) ou f(x)
+    const nT = ri(3,5);
+    const used = new Set(), terms = [];
+    while(terms.length<nT){
+      const kind = pick(["poly","poly","sin","cos","exp"]);
+      const v = both ? (terms.length<2 ? ["x","y"][terms.length] : pick(["x","y"])) : "x";
+      const n = kind==="poly" && !dec && Math.random()<0.15 ? 1 : (kind==="exp" ? ri(2,7) : ri(2,10));
+      const c = ri(1,10);
+      const key = kind+v+n; if(used.has(key)) continue; used.add(key);
+      const cs = dec ? c+".0" : String(c), es = dec ? n+".0" : String(n), cm = c===1 ? "" : String(c);
+      if(kind==="poly") terms.push({kind, code: n===1 ? cs+"*"+v : cs+"*"+v+".^"+es, math: cm+v+(n===1?"":sup(n))});
+      else if(kind==="exp") terms.push({kind, code: cs+"*exp("+v+".^"+es+")", math: cm+"e^("+v+sup(n)+")"});
+      else terms.push({kind, code: cs+"*"+kind+"("+v+".^"+es+")", math: cm+kind+"("+v+sup(n)+")"});
+    }
+    if(!terms.some(t=>t.kind!=="poly")) continue;
+    return {
+      math: "f("+(both?"x,y":"x")+") = "+terms.map(t=>t.math).join(" + "),
+      vars: both ? ["x","y"] : ["x"],
+      code: terms.map(t=>t.code).join(" + ")
+    };
+  }
+}
+function nextItem(){
+  if(S.level==="prova") return Math.random()<0.25 ? pick(PROVA_FIXOS) : genProva();
+  return pick(BANK);
+}
+
 /* ---------- estado ---------- */
-let S = {score:0,total:0,mode:"certo"};
+let S = {score:0,total:0,mode:"certo",level:"basico"};
 try{ const raw=localStorage.getItem(KEY); if(raw){ S=Object.assign(S,JSON.parse(raw)); } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 
@@ -164,7 +279,8 @@ function renderStats(){
   $("st-mode").textContent = MODE_NAMES[S.mode];
   $("st-score").textContent = S.score;
   $("st-total").textContent = S.total;
-  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current", String(b.dataset.mode===S.mode)));
+  document.querySelectorAll(".tab[data-mode]").forEach(b=>b.setAttribute("aria-current", String(b.dataset.mode===S.mode)));
+  document.querySelectorAll(".tab[data-level]").forEach(b=>b.setAttribute("aria-current", String(b.dataset.level===S.level)));
 }
 
 function registerResult(correct){
@@ -173,11 +289,18 @@ function registerResult(correct){
 }
 
 function newQuestion(){
-  cur = pick(BANK);
+  cur = nextItem();
   if(S.mode==="certo"){
-    const showWrong = Math.random() < 0.5;
-    curWrong = showWrong ? mutate(cur.code) : null;
-    if(showWrong && !curWrong) curWrong=null; // sem operador p/ mutar (nao deveria acontecer no banco)
+    // so mostra como "errada" uma troca que realmente quebra (ex.: 2*x -> 2.*x continua valida, nao serve)
+    curWrong = null;
+    if(Math.random() < 0.5){
+      for(let t=0; t<40 && !curWrong; t++){
+        const m = mutate(cur.code);
+        if(!m) break;
+        const r = check(m.mutated, cur.code);
+        if(!r.ok){ m.err = r.err; curWrong = m; }
+      }
+    }
   }
   renderQuiz();
 }
@@ -234,7 +357,7 @@ function renderCerto(root){
     let expl = "";
     if(!actuallyOk){
       expl = 'Trocamos <code style="font-family:var(--font-code)">'+esc(curWrong.from)+'</code> por <code style="font-family:var(--font-code)">'+esc(curWrong.to)+'</code> — '+
-        (curWrong.from.includes(".") ? "isso tira a operação elemento-a-elemento (vira operação de matriz, só funciona em casos especiais)." : "isso adiciona um ponto que nem sempre é necessário, mas aqui muda o comportamento com vetor.");
+        (curWrong.err ? curWrong.err+"." : "o resultado deixa de ser o mesmo.");
     }
     r.innerHTML = "<span>"+msg+(expl?'<span class="expl">'+expl+'</span>':"")+'<span class="ans-compare"><span class="lbl">Código correto</span><pre>'+esc(cur.code)+'</pre></span></span>';
     resultBox.appendChild(r);
@@ -255,7 +378,9 @@ function renderLacunas(root){
   box.className = "codeblock"; box.style.marginTop="14px";
   let lastIndex = 0;
   const inputs = [];
+  const segs = [];
   matches.forEach((m,i)=>{
+    segs.push(code.slice(lastIndex,m.index));
     box.appendChild(document.createTextNode(code.slice(lastIndex,m.index)));
     const inp = document.createElement("input");
     inp.type="text"; inp.className="blankin"; inp.setAttribute("aria-label","operador "+(i+1));
@@ -264,8 +389,10 @@ function renderLacunas(root){
     box.appendChild(inp);
     lastIndex = m.index + m[0].length;
   });
+  segs.push(code.slice(lastIndex));
   box.appendChild(document.createTextNode(code.slice(lastIndex)));
   root.appendChild(box);
+  const build = (ops)=>segs.reduce((s,seg,i)=>s+seg+(i<ops.length?ops[i]:""),"");
 
   const row = document.createElement("div");
   row.className="row"; row.style.marginTop="14px";
@@ -279,8 +406,13 @@ function renderLacunas(root){
 
   bCheck.addEventListener("click", ()=>{
     let allOk = true;
-    inputs.forEach(({el,correct})=>{
-      const ok = norm(el.value)===correct;
+    inputs.forEach(({el,correct},i)=>{
+      const u = norm(el.value);
+      let ok = u===correct;
+      if(!ok && u){ // aceita variante equivalente (ex.: .* entre numero e variavel)
+        const ops = inputs.map(q=>q.correct); ops[i] = u;
+        ok = check(build(ops), code).ok;
+      }
       el.classList.toggle("ok", ok);
       el.classList.toggle("bad", !ok);
       if(!ok) allOk = false;
@@ -321,13 +453,14 @@ function renderCompleta(root){
 
   bCheck.addEventListener("click", ()=>{
     const user = ta.value;
-    const correct = norm(user)===norm(cur.code);
+    const res = norm(user)===norm(cur.code) ? {ok:true} : check(user, cur.code);
+    const correct = res.ok;
     registerResult(correct);
     bCheck.disabled = true; ta.disabled = true;
     resultBox.innerHTML = "";
     const r = document.createElement("div");
     r.className = "result " + (correct?"ok":"bad");
-    r.innerHTML = (correct ? "Certo! Igual à forma vetorizada esperada." : "Não bateu com a forma esperada — compare abaixo (pequenas variações válidas podem ainda existir, use seu julgamento).") +
+    r.innerHTML = (correct ? "Certo! Vetorizada e com o mesmo valor da esperada." : "Não está certo: "+esc(res.err || "roda, mas o valor não bate com f — confira termos, expoentes e variáveis")+".") +
       '<span class="ans-compare"><span class="lbl">Sua resposta</span><pre>'+esc(user||"(vazio)")+'</pre><span class="lbl">Esperado</span><pre>'+esc(cur.code)+'</pre></span>';
     resultBox.appendChild(r);
     const next = document.createElement("button");
@@ -338,9 +471,14 @@ function renderCompleta(root){
 }
 
 /* ---------- tabs ---------- */
-document.querySelectorAll(".tab").forEach(b=>{
+document.querySelectorAll(".tab[data-mode]").forEach(b=>{
   b.addEventListener("click", ()=>{
     S.mode = b.dataset.mode; save(); renderStats(); newQuestion();
+  });
+});
+document.querySelectorAll(".tab[data-level]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    S.level = b.dataset.level; save(); renderStats(); newQuestion();
   });
 });
 
