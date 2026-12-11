@@ -308,83 +308,112 @@ endfor
 Integral = ba2*Soma;
 
 endfunction`},
-{id:"integral_dupla_simples", nome:"Integral Dupla — regra simples (1/3 Simpson em x, 3/8 em y)", desc:"A dupla sempre combina 1/3 de Simpson na direção x (3 pontos) com 3/8 de Simpson na direção y (4 pontos), do jeito que o slide monta o exemplo.", formula:
+{id:"integral_dupla_simples", nome:"Integral Dupla — regra simples (generalizada: Newton-Cotes em x e em y)", desc:"Dois laços: resolve a integral interna em y pra cada xi (vira G(xi)), depois integra G em x — é o mesmo newton_cotes_simples aplicado duas vezes. Pra trocar a regra (trapézio/1-3/3-8) em x ou em y, só troca (n,dn,c) daquele eixo pela linha certa da tabela.", formula:
 `I = integral[a,b] integral[c,d] f(x,y) dy dx
 
-G(xi) = integral em y de f(xi,y) dy   (3/8 Simpson, 4 pontos: y0..y3)
-I      = integral de G em x            (1/3 Simpson, 3 pontos: x0..x2)
+Ideia: pra cada xi, resolve a integral interna em y (vira G(xi)) com
+Newton-Cotes simples em y; depois integra G em x com Newton-Cotes
+simples em x. E o MESMO newton_cotes_simples aplicado duas vezes em
+laco, so trocando o eixo — por isso nao precisa decorar nada novo.
 
-hx = (b-a)/2,  cx0=cx2=1, cx1=4
-hy = (d-c)/3,  cy0=cy3=1, cy1=cy2=3
+G(xi) = (ny*hy/dny) * soma(j=0 a ny, cyj*f(xi,yj))   hy = (d-c)/ny
+I     = (nx*hx/dnx) * soma(i=0 a nx, cxi*G(xi))      hx = (b-a)/nx
 
-G(xi) = (3/8)*hy*( f(xi,y0) + 3f(xi,y1) + 3f(xi,y2) + f(xi,y3) )
-I     = (1/3)*hx*( G(x0) + 4*G(x1) + G(x2) )
+Trocar a regra em x ou em y e so trocar (nx,dnx,cx) ou (ny,dny,cy)
+pela linha certa da tabela de Cotes (a MESMA do Newton-Cotes 1D):
+  trapezio    -> n=1, dn=2,  c=[1 1]
+  1/3 Simpson -> n=2, dn=6,  c=[1 4 1]
+  3/8 Simpson -> n=3, dn=8,  c=[1 3 3 1]
+Da pra misturar: ex. trapezio em x e 1/3 Simpson em y, ou qualquer
+outra combinacao — cada eixo e independente.
 
-Exemplo do slide: f(x,y) = (x^3+y)*e^((x+2)y), [a,b]=[-2,2], [c,d]=[-8,6]
-  hx=2, hy=4,67  ->  I = 4,33e+11
+Exemplo do slide (1/3 Simpson em x, 3/8 Simpson em y):
+f(x,y) = (x^3+y)*e^((x+2)y), [a,b]=[-2,2], [c,d]=[-8,6]
+  nx=2,dnx=6,cx=[1 4 1]   ny=3,dny=8,cy=[1 3 3 1]   ->  I = 4,33e+11
 
-O "dispositivo pratico" (imagem) e so a tabela i,xi,cxi / j,yj,cyj
-preenchida a mao — cada celula e cxi*cyj*f(xi,yj), exatamente os termos
-somados no codigo abaixo.`, imgs:["img/integral_dupla_simples_formula_prova.png","img/integral_dupla_simples_formula.png","img/integral_dupla_simples_exemplo.png","img/integral_dupla_dispositivo_pratico.png"], codigo:`function Integral = integral_dupla_simples(ax, bx, ay, by)
+O "dispositivo pratico" (tabela i,xi,cxi / j,yj,cyj) e so essa mesma
+conta organizada a mao, celula por celula: cada celula e cxi*cyj*f(xi,yj),
+exatamente os termos somados no codigo abaixo.`, imgs:["img/integral_dupla_simples_formula_prova.png","img/integral_dupla_simples_formula.png","img/integral_dupla_simples_exemplo.png","img/integral_dupla_dispositivo_pratico.png"], codigo:`function Integral = integral_dupla_simples(ax, bx, nx, dnx, cx, ay, by, ny, dny, cy)
 
-hx = (bx - ax)/2;
-x0 = ax; x1 = ax + hx; x2 = bx;
+hx = (bx - ax)/nx;
+hy = (by - ay)/ny;
 
-hy = (by - ay)/3;
-y0 = ay; y1 = ay + hy; y2 = ay + 2*hy; y3 = by;
+Somax = 0;
+for i = 0:nx
+  x = ax + i*hx;
 
-G0 = (3*hy/8)*(f(x0,y0) + 3*f(x0,y1) + 3*f(x0,y2) + f(x0,y3));
-G1 = (3*hy/8)*(f(x1,y0) + 3*f(x1,y1) + 3*f(x1,y2) + f(x1,y3));
-G2 = (3*hy/8)*(f(x2,y0) + 3*f(x2,y1) + 3*f(x2,y2) + f(x2,y3));
+  Somay = 0;
+  for j = 0:ny
+    y = ay + j*hy;
+    Somay = Somay + cy(j+1)*f(x,y);
+  endfor
+  G = ny*hy/dny*Somay;
 
-Integral = (hx/3)*(G0 + 4*G1 + G2);
+  Somax = Somax + cx(i+1)*G;
+endfor
+
+Integral = nx*hx/dnx*Somax;
 
 endfunction`},
-{id:"integral_dupla_composta", nome:"Integral Dupla — regra composta (1/3 Simpson em x, 3/8 em y)", desc:"Generaliza a regra simples para mx subintervalos em x (par) e my subintervalos em y (múltiplo de 3). O \"dispositivo prático\" do slide é só a forma manual (tabela) de organizar esta mesma soma dupla — não é um método à parte.", formula:
-`I = (1/3)*hx * soma(i=0 a mx, cxi*G(xi))        hx = (b-a)/mx
-G(xi) = (3/8)*hy * soma(j=0 a my, cyj*f(xi,yj))  hy = (d-c)/my
+{id:"integral_dupla_composta", nome:"Integral Dupla — regra composta (generalizada: Newton-Cotes composto em x e em y)", desc:"É o código da regra simples + a mesma correção de junção (coeficiente dobra na fronteira entre painéis) que o newton_cotes_composta já usa, aplicada separadamente no laço de x e no de y. Se mx=nx e my=ny (1 painel por eixo), vira exatamente a regra simples.", formula:
+`Mesma formula da regra simples, so que agora x tem mx subintervalos
+(mx multiplo de nx) e y tem my subintervalos (my multiplo de ny):
 
-cxi: 1 nas pontas, alterna 4/2 nos internos (1/3 Simpson composta em x)
-cyj: 1 nas pontas, alterna 2/3 nos internos (3/8 Simpson composta em y)
+G(xi) = (ny*hy/dny) * soma(j=0 a my, cyj*f(xi,yj))   hy = (d-c)/my
+I     = (nx*hx/dnx) * soma(i=0 a mx, cxi*G(xi))      hx = (b-a)/mx
 
-Generalizando (Newton-Cotes com nx,ny quaisquer):
-I = (nx/dnx)*hx * (ny/dny)*hy * soma_dupla( cxi*cyj*f(xi,yj) )
+cyj e cxi aqui NAO sao so a linha da tabela direto: nos pontos de
+juncao entre paineis vizinhos (a cada ny pontos em y, a cada nx pontos
+em x) o coeficiente dobra — exatamente a mesma regra de juncao que o
+newton_cotes_composta ja usa, so que aplicada nos dois lacos (x e y)
+em vez de um so.
 
-Exemplo do slide: f(x,y) = (x+2)*y*sen(x^2+y), [ax,bx]=[-1,1], [ay,by]=[4,5]
-  mx=6, my=9 (equivale a nx=2, ny=3)  ->  I = -16,3469
+Por isso o codigo desta funcao E o codigo da regra simples, com o
+mesmo "pedaco" de newton_cotes_composta colado dentro de cada laco
+(contador jx/jy, doubra o coeficiente, reseta o contador na juncao).
+
+Exemplo do slide: f(x,y)=(x+2)*y*sen(x^2+y), [ax,bx]=[-1,1], [ay,by]=[4,5]
+  nx=2,mx=6,dnx=6,cx=[1 4 1]   ny=3,my=9,dny=8,cy=[1 3 3 1]
+  -> I = -16,3469
 
 O "dispositivo pratico" (tabela i,xi,cxi / j,yj,cyj) do slide e so uma
 forma manual de montar esta soma dupla numa tabela, celula por celula
-— nao precisa decorar como um metodo separado, e exatamente este codigo.`, imgs:["img/integral_dupla_composta_formula_prova.png","img/integral_dupla_composta_formula.png","img/integral_dupla_composta_exemplo.png"], codigo:`function Integral = integral_dupla_composta(ax, bx, mx, ay, by, my)
+— as linhas/colunas i,j dessa tabela sao os mesmos indices dos lacos
+abaixo, e cxi/cyj sao os MESMOS coeficientes (ja com a juncao somada)
+que o codigo calcula; nao precisa decorar como um metodo separado.`, imgs:["img/integral_dupla_composta_formula_prova.png","img/integral_dupla_composta_formula.png","img/integral_dupla_composta_exemplo.png"], codigo:`function Integral = integral_dupla_composta(ax, bx, nx, mx, dnx, cx, ay, by, ny, my, dny, cy)
 
 hx = (bx - ax)/mx;
 hy = (by - ay)/my;
-x = ax:hx:bx;
 
-for i = 1:mx+1
-  y = ay:hy:by;
-  fy = f(x(i), y);
-  Somay = fy(1) + fy(end);
-  for j = 2:my
-    if mod(j-1, 3) == 0
-      Somay = Somay + 2*fy(j);
-    else
-      Somay = Somay + 3*fy(j);
+Somax = 0;
+jx = 0;
+for i = 0:mx
+  x = ax + i*hx;
+
+  Somay = 0;
+  jy = 0;
+  for j = 0:my
+    y = ay + j*hy;
+    jy = jy + 1;
+    ky = cy(jy);
+    if (mod(j, ny) == 0) && (j ~= 0) && (j ~= my)
+      ky = ky + ky;
+      jy = 1;
     endif
+    Somay = Somay + ky*f(x,y);
   endfor
-  G(i) = (3*hy/8)*Somay;
-endfor
+  G = ny*hy/dny*Somay;
 
-Somax = G(1) + G(end);
-for i = 2:mx
-  if mod(i, 2) == 0
-    Somax = Somax + 4*G(i);
-  else
-    Somax = Somax + 2*G(i);
+  jx = jx + 1;
+  kx = cx(jx);
+  if (mod(i, nx) == 0) && (i ~= 0) && (i ~= mx)
+    kx = kx + kx;
+    jx = 1;
   endif
+  Somax = Somax + kx*G;
 endfor
 
-Integral = (hx/3)*Somax;
+Integral = nx*hx/dnx*Somax;
 
 endfunction`}
 ];
@@ -424,7 +453,7 @@ fprintf('Gauss-Legendre (n=2): %.4f\\n', I);`},
   z = x.*y.^2;
 endfunction
 
-I = integral_dupla_simples(0, 2, 1, 4);
+I = integral_dupla_simples(0, 2, 2, 6, [1 4 1], 1, 4, 3, 8, [1 3 3 1]);
 
 fprintf('Integral dupla: %.4f\\n', I);`}
 ];
